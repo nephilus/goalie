@@ -28,7 +28,7 @@ try {
   run(['template', 'qualification', chart], base);
   run(['template', 'qualification', chart], {
     ...base,
-    hostAliases: [{ ip: '10.5.0.1', hostnames: ['aorus1.troodon-fort.ts.net'] }],
+    hostAliases: [{ ip: '10.5.0.1', hostnames: ['oidc.example.test'] }],
   });
   run(['template', 'qualification', chart], {
     ...base, replicaCount: 2,

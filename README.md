@@ -39,6 +39,8 @@ The setup command creates private, ignored instance files and does not print pas
 - [Product brief](PRODUCT.md)
 - [Development setup](docs/development.md)
 - [Deployment](docs/deployment.md)
+- [Shared ZITADEL authentication](docs/shared-auth.md)
+- [Operator OIDC identity migration](docs/oidc-migration.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - [Release and first-publication checklist](docs/releases.md)

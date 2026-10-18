@@ -13,6 +13,8 @@ Provide:
 
 Current app roles are `admin`, `editor`, and `viewer`. Viewers can read and manage private stars; editors manage ordinary work; admins manage People and shared governance. The server remains authoritative for every request.
 
+For a shared ZITADEL issuer, see [shared authentication](shared-auth.md) for confidential-client and ID-token claim settings. Existing accounts require the reviewed [OIDC identity transfer](oidc-migration.md), not email-only relinking or replacement People records.
+
 ## Configuration
 
 Pass configuration through a secret manager or a private environment file. Do not bake it into an image or commit it.

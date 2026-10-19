@@ -7,6 +7,8 @@ import { DEFAULT_WORK_FILTERS, matchesBaseWorkFilters } from '../shared/work-fil
 import type { UseWorkAssessmentsResult } from '../lib/use-work-assessments';
 import { buildWorkListView, type WorkSort } from '../lib/work-list-view';
 import { displayMatchingIds } from '../lib/work-display';
+import { currentDecisionLabel, decisionAccessibleLabel } from '../lib/work-assessment-display';
+import { AssessmentChip } from './assessment-chip';
 import { buildWorkstreamView, countItems, filterWorkstreamDirectory, retainAttentionIds, type DirectoryFilters, type ItemCounts, type ReviewWindow, type WorkstreamSummary, type WorkstreamView } from '../lib/workstream-view';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -154,9 +156,8 @@ function AssessmentNotice({ assessment, aiAvailable, snapshot, summary }: Review
   if (assessment.pausedError || scoped.some(item => assessment.errorsByItemId.has(item.id))) message = 'Jev could not finish checking some tasks. Decision signals may be incomplete. Use the Goalie Suggestions controls to retry.';
   else if (assessment.loading || scoped.some(item => assessment.pendingIds.has(item.id))) message = 'Jev is checking tasks. Decision signals may be incomplete while checks are pending.';
   else if (assessment.locallyStopped) message = 'Jev checks are paused. Decision signals may be incomplete.';
-  else if (!scoped.length) message = 'No active tasks here are in Jev’s saved scope. Attention still includes saved blockers and quiet work.';
-  else if (scoped.some(item => assessment.refreshRequiredIds.has(item.id) || assessment.entriesByItemId.get(item.id)?.state !== 'current')) message = 'Some Jev decision checks are missing or need refreshing. Attention is not a complete assessment of this workstream.';
-  else message = 'Jev decision signals cover only tasks in its saved scope. No decision signal does not mean no decision is needed.';
+  else if (scoped.some(item => !currentDecisionLabel(item.id, assessment))) message = 'Some Jev decision checks are missing or need refreshing. Use the Goalie Suggestions controls to refresh them.';
+  else return null;
   return <p className="ws-assessment-note" role="status">{message}</p>;
 }
 
@@ -186,16 +187,21 @@ function TaskRow(props: ReviewProps & { item: Item; context: boolean; retained: 
   const reasons = props.view.reasonsByItemId.get(item.id) ?? [];
   const parent = item.parentId ? snapshot.items.find(candidate => candidate.id === item.parentId) : null;
   const error = assessment.errorsByItemId.get(item.id);
+  const decision = props.aiAvailable && assessment.enabled && item.status !== 'done' ? currentDecisionLabel(item.id, assessment) : null;
+  const latest = history[0] ? <div className="ws-latest"><span className="ws-latest-label">Latest timeline entry</span><TimelineEntry update={history[0]} snapshot={snapshot} /></div> : <p className="ws-no-history">No timeline entries yet. Created <time dateTime={item.createdAt}>{dateTime(item.createdAt)}</time>.</p>;
+  const olderHistory = history.length > 1 && <details className="ws-history"><summary>Show more history ({history.length - 1})</summary><div className="ws-history-entries">{history.slice(1, historyLimit + 1).map(update => <TimelineEntry key={timelineKey(update)} update={update} snapshot={snapshot} />)}{history.length > historyLimit + 1 && <Button variant="outline" onClick={() => setHistoryLimit(limit => limit + 10)}>Show 10 older entries</Button>}</div></details>;
   return <article className={`ws-task-row${props.retained ? ' ws-retained' : ''}`} aria-label={`${item.parentId ? 'Subtask' : 'Task'}: ${item.title}`}>
+    <div className="ws-task-content">
     {props.mode === 'attention' && parent && <p className="ws-breadcrumb">Task: {parent.title} <span aria-hidden="true">/</span> Subtask</p>}
     <div className="ws-task-heading"><h3>{props.canEdit ? <button type="button" className="ws-task-title" onClick={event => props.onEditItem(item, event.currentTarget)}>{item.title}</button> : item.title}</h3><span className="ws-status">{statuses[item.status]}</span></div>
     <p className="ws-task-meta">{item.assigneeIds.length ? item.assigneeIds.map(id => personName(snapshot, id)).join(', ') : 'Unassigned'}{item.dueDate && <span>Due {item.dueDate}</span>}{props.context && <span>Parent context, outside current filters</span>}</p>
-    {reasons.length > 0 && <div className="ws-reasons">{reasons.map(reason => reason === 'decision' ? <Button key={reason} variant="outline" size="sm" onClick={event => props.onUpdates(item, true, event.currentTarget)}>Jev: decision needed</Button> : <span key={reason} className={`ws-reason ws-reason-${reason}`}><MetricIcon metric={reason} />{reason === 'blocked' ? 'Blocked' : `Quiet for over ${props.days} days`}</span>)}</div>}
+    {(reasons.some(reason => reason !== 'decision') || decision) && <div className="ws-reasons">{reasons.filter(reason => reason !== 'decision').map(reason => <span key={reason} className={`ws-reason ws-reason-${reason}`}><MetricIcon metric={reason} />{reason === 'blocked' ? 'Blocked' : `Quiet for over ${props.days} days`}</span>)}{decision && <Button aria-label={`View assessment for ${item.title}: ${decisionAccessibleLabel(decision)}`} className="assessment-chip-button" variant="ghost" onClick={event => props.onUpdates(item, true, event.currentTarget)}><AssessmentChip state="current" decision={decision} /></Button>}</div>}
     {props.retained && <p className="ws-retained-note">No longer flagged. Kept here until you refresh the attention list or change this view.</p>}
     {item.blocker.trim() && item.status !== 'done' && <p className="ws-blocker"><strong>Blocker:</strong> {item.blocker}</p>}
-    {props.aiAvailable && assessment.enabled && assessment.scopeItemIds.has(item.id) && item.status !== 'done' && <>{error ? <p className="ws-ai-error">Jev check failed: {error.message} {props.canEdit && <Button variant="ghost" size="sm" onClick={() => assessment.retryItem(item.id)}>Retry Jev check</Button>}</p> : assessment.pendingIds.has(item.id) ? <p className="ws-muted">Jev check pending. Decision signal not yet available.</p> : (assessment.refreshRequiredIds.has(item.id) || assessment.entriesByItemId.get(item.id)?.state !== 'current') && <p className="ws-muted">Jev decision check needs refreshing.</p>}</>}
-    {history[0] ? <div className="ws-latest"><span className="ws-latest-label">Latest timeline entry</span><TimelineEntry update={history[0]} snapshot={snapshot} /></div> : <p className="ws-no-history">No timeline entries yet. Created <time dateTime={item.createdAt}>{dateTime(item.createdAt)}</time>.</p>}
+    {props.aiAvailable && assessment.enabled && assessment.scopeItemIds.has(item.id) && item.status !== 'done' && <>{error ? <p className="ws-ai-error">Jev check failed: {error.message} {props.canEdit && <Button variant="ghost" size="sm" onClick={() => assessment.retryItem(item.id)}>Retry Jev check</Button>}</p> : assessment.pendingIds.has(item.id) ? <p className="ws-muted">Jev check pending. Decision signal not yet available.</p> : !decision && <p className="ws-muted">Jev decision check needs refreshing.</p>}</>}
+    </div>
+    {!props.compact && latest}
     <div className="ws-task-footer">{props.canEdit && props.onAddSubtask && !item.parentId && item.status !== 'done' && <Button variant="ghost" size="sm" onClick={event => props.onAddSubtask?.(item, event.currentTarget)}>Add subtask</Button>}{props.canEdit && <Button variant="outline" size="sm" onClick={event => props.onUpdates(item, false, event.currentTarget)}><Plus />Add update</Button>}{!props.canEdit && <Button variant="ghost" size="sm" onClick={event => props.onUpdates(item, false, event.currentTarget)}>View updates</Button>}</div>
-    {history.length > 1 && <details className="ws-history"><summary>Show more history ({history.length - 1})</summary><div className="ws-history-entries">{history.slice(1, historyLimit + 1).map(update => <TimelineEntry key={timelineKey(update)} update={update} snapshot={snapshot} />)}{history.length > historyLimit + 1 && <Button variant="outline" onClick={() => setHistoryLimit(limit => limit + 10)}>Show 10 older entries</Button>}</div></details>}
+    {props.compact ? <details className="ws-task-timeline"><summary>Timeline ({history.length})</summary>{latest}{olderHistory}</details> : olderHistory}
   </article>;
 }

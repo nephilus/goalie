@@ -98,11 +98,13 @@ Choose unused loopback ports and pass the app origin configured in that instance
 
 `tests/browser/view-preference-browser.mjs` uses the same isolated instance and explicit arguments as the workstream harness. It checks the sidebar Start page selector, reload persistence, account isolation, draft preservation across preference changes, unavailable storage, and desktop/mobile light and dark workstream cues. Results and screenshots stay in the ignored instance. This browser-local preference needs no database migration.
 
-`tests/browser/compact-view-browser.mjs` checks the separate Layout selector, Standard fallback, always-visible Manage navigation, Compact filters, preserved drafts and view state, breadcrumbs, and responsive theme cues. It compares Standard and Compact row heights on the same records and verifies full stream details remain accessible. Use the same fresh synthetic instance and explicit arguments. Layout preferences do not change work data or require a migration.
+`tests/browser/compact-view-browser.mjs` checks the separate Layout selector, Standard fallback, always-visible desktop/mobile Manage navigation, Compact filters, preserved drafts and view state, breadcrumbs, and responsive theme cues. It requires at least 30% smaller rows on the same directory, All work, My work, and workstream review records. It also checks keyboard access to collapsed timelines, portaled 44px select options, and the editor's reserved space at a wide viewport. Use the same fresh synthetic instance and explicit arguments. Layout preferences do not change work data or require a migration.
+
+`tests/browser/assessment-presentation-browser.mjs` uses the same arguments and isolated instance with the deterministic loopback provider from `tests/helpers/systemone-fixture.ts`. Configure `OPENJEV_ENABLED=true`, a separate loopback `OPENJEV_BASE_URL`, and a mode-0600 `OPENJEV_API_KEY_FILE` inside that instance. The harness changes only the synthetic workspace's saved assessment scope, suggestions setting, and fixture labels. It enables personal AI through the UI and checks all three current classifications, shared graphics and full accessible labels, work-list filtering versus stream inspection, restored focus, mobile/themes, and manual work when personal AI is off. Run it without concurrent scope or provider-control changes. Evidence stays in the ignored instance.
 
 ## Self-notification and ADR timeline acceptance
 
-`tests/browser/notification-timeline-browser.mjs` uses the same isolated workstream instance and explicit arguments as the workstream harness. It checks selected self-mentions, the separate Request approval step for a self-nominated approver, and read-only ADR events in task and workstream timelines. Use a fresh synthetic instance and apply all migrations, including `0014`, before running it. Plain `@name` text is not an identity selection. Do not run this writing harness against a live workspace.
+`tests/browser/notification-timeline-browser.mjs` uses the same isolated workstream instance and explicit arguments as the workstream harness. It checks selected self-mentions, the separate Request approval step for a self-nominated approver, read-only ADR events in task and workstream timelines, and focus restoration into a collapsed timeline after a cross-tab layout change. Use a fresh synthetic instance and apply all migrations, including `0014`, before running it. Plain `@name` text is not an identity selection. Do not run this writing harness against a live workspace.
 
 ## Tests and builds
 
@@ -110,7 +112,8 @@ The workstream review helpers and existing list-display rules can be checked wit
 
 ```sh
 node --import tsx --test tests/workstream-view.test.ts \
-  tests/work-list-view.test.ts tests/work-display.test.ts
+  tests/work-list-view.test.ts tests/work-display.test.ts \
+  tests/work-assessment-display.test.ts
 ```
 
 These synthetic tests cover review windows, task/subtask counts, Quiet exclusions, directory filters/sorts, assessment eligibility, and retained Attention items. They do not replace authenticated browser acceptance or the full database-backed suite. See [workstream review](workstream-view.md) for the behavior contract.

@@ -15,6 +15,8 @@ import type { DirectoryFilters } from '../lib/workstream-view';
 import { buildWorkListView, type LatestWorkUpdate, type WorkSort } from '../lib/work-list-view';
 import type { AssessmentScope, DecisionLabel } from '../shared/work-assessment';
 import { assessmentModelState } from '../shared/work-assessment';
+import { currentDecisionLabel, decisionAccessibleLabel, decisionLabels } from '../lib/work-assessment-display';
+import { AssessmentChip } from '../components/assessment-chip';
 import { DEFAULT_WORK_FILTERS, matchesBaseWorkFilters, type WorkFilters, type WorkScope } from '../shared/work-filters';
 import { assistResultSchema, type AssistField, type AssistResult } from '../shared/work-assist';
 import { useWorkAutofill } from '../lib/use-work-autofill';
@@ -101,7 +103,6 @@ async function responseJson<T>(response: Response): Promise<T> {
   }
   return body as T;
 }
-const decisionBadgeLabels: Record<DecisionLabel, string> = { needed: 'Needs decision', not_evidenced: 'Ok', unclear: 'Unclear' };
 function AssessmentBadges({ item, assessment, debug, onOpen, filters, onToggleFilter }: { item: Item; assessment: UseWorkAssessmentsResult; debug: boolean; onOpen: (item: Item, inspect?: boolean) => void; filters: Filters; onToggleFilter: (filter: BadgeFilter) => void }) {
   if (item.status === 'done' || (assessment.scope && !assessment.scopeItemIds.has(item.id))) return null;
   const entry = assessment.entriesByItemId.get(item.id);
@@ -110,11 +111,11 @@ function AssessmentBadges({ item, assessment, debug, onOpen, filters, onToggleFi
   const mismatch = assessment.refreshRequiredIds.has(item.id);
   if (!pending && !error && !mismatch && (!entry || entry.state !== 'current' || !entry.assessment)) return null;
   const state: 'current' | 'pending' | 'failed' | 'refresh' = error ? 'failed' : mismatch ? 'refresh' : pending ? 'pending' : 'current';
-  const decision = state === 'current' ? entry?.assessment?.labels.decision : undefined;
-  const text = decision ? decisionLabels[decision] : state === 'pending' ? 'Updating…' : state === 'failed' ? 'Assessment failed' : 'Refresh needed';
-  const chip = <Badge className={`field-provenance assessment-chip assessment-${state}`} title={decision ? `Goalie: ${text}` : text} variant="outline"><Sparkles aria-hidden="true" /><span>{decision ? decisionBadgeLabels[decision] : text}</span></Badge>;
+  const decision = currentDecisionLabel(item.id, assessment);
+  if (state === 'current' && !decision) return null;
+  const chip = state === 'current' && decision ? <AssessmentChip state="current" decision={decision} /> : state !== 'current' ? <AssessmentChip state={state} /> : null;
   if (state === 'current' && decision) {
-    const filterButton = <Button aria-label={`Filter by decision: ${text}`} aria-pressed={filters.assessmentDecisions.includes(decision)} className={`assessment-chip-button ${filters.assessmentDecisions.includes(decision) ? 'filter-badge-selected' : ''}`} data-filter-badge-key={`assessmentDecisions-${decision}`} onClick={event => { const target = event.currentTarget; event.preventDefault(); event.stopPropagation(); onToggleFilter({ key: 'assessmentDecisions', value: decision }); restoreBadgeFocus(target, 'decisions'); }} type="button" variant="ghost">{chip}</Button>;
+    const filterButton = <Button aria-label={`Filter by decision: ${decisionAccessibleLabel(decision)}`} aria-pressed={filters.assessmentDecisions.includes(decision)} className={`assessment-chip-button ${filters.assessmentDecisions.includes(decision) ? 'filter-badge-selected' : ''}`} data-filter-badge-key={`assessmentDecisions-${decision}`} onClick={event => { const target = event.currentTarget; event.preventDefault(); event.stopPropagation(); onToggleFilter({ key: 'assessmentDecisions', value: decision }); restoreBadgeFocus(target, 'decisions'); }} type="button" variant="ghost">{chip}</Button>;
     return debug ? <><span className="assessment-filter-badge">{filterButton}</span><Button aria-label={`View assessment for ${item.title}`} className="assessment-inspect-button" onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(item, true); }} type="button" variant="ghost"><span className="sr-only">Inspect</span><Sparkles aria-hidden="true" /></Button></> : filterButton;
   }
   return state === 'failed' || state === 'refresh' ? <Button aria-label={`View assessment for ${item.title}`} className="assessment-chip-button" onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(item, true); }} type="button" variant="ghost">{chip}</Button> : chip;
@@ -213,7 +214,6 @@ function WorkItemAccordion({ item, childItems, totalChildCount, snapshot, select
 
 
 const dueTimingLabels: Record<string, string> = { overdue: 'Overdue', due_soon: 'Due in 0–3 days', overdue_or_due_soon: 'Overdue or due soon', later: 'Later', undated: 'No due date' };
-const decisionLabels: Record<string, string> = { needed: 'Decision needed', not_evidenced: 'No outstanding decision evidenced', unclear: 'Unclear' };
 
 type FilterOption<T extends string = string> = { value: T; label: string; secondary?: string };
 function FilterChoices<T extends string>({ idPrefix, label, options, values, onChange, searchable = false }: { idPrefix: string; label: string; options: Array<FilterOption<T>>; values: T[]; onChange: (values: T[]) => void; searchable?: boolean }) {
@@ -735,10 +735,8 @@ export default function WorkRoute() {
     if (!effectiveAssist || !filters.assessmentDecisions.length) return true;
     const item = snapshot.items.find(candidate => candidate.id === itemId);
     if (!item || item.status === 'done') return false;
-    if (assessments.scope && !assessments.scopeItemIds.has(itemId)) return false;
-    const entry = assessments.entriesByItemId.get(itemId);
-    if (!entry || entry.state !== 'current' || !entry.assessment || assessments.pendingIds.has(itemId) || assessments.refreshRequiredIds.has(itemId) || assessments.errorsByItemId.has(itemId)) return false;
-    return filters.assessmentDecisions.includes(entry.assessment.labels.decision);
+    const decision = currentDecisionLabel(itemId, assessments);
+    return decision !== null && filters.assessmentDecisions.includes(decision);
   })), [assessments.candidateIds, assessments.entriesByItemId, assessments.pendingIds, assessments.refreshRequiredIds, assessments.errorsByItemId, assessments.scope, assessments.scopeItemIds, effectiveAssist, filters.assessmentDecisions, snapshot.items]);
   const displayedIds = useMemo(() => displayMatchingIds(snapshot.items, matchingIds, hideCompleted), [snapshot.items, matchingIds, hideCompleted]);
   const toggleFilter = useCallback((filter: BadgeFilter) => {

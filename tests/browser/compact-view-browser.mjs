@@ -135,7 +135,7 @@ try {
       const compactMean = compact.reduce((sum, row) => sum + row.height, 0) / compact.length;
       const reduction = 1 - compactMean / standardMean;
       results.push({ name: `${destination} same-data row-height comparison`, pass: true, width: 1363, standard, compact, standardMean, compactMean, reduction });
-      assert(reduction >= (directory ? .30 : .15), `${destination} reduction ${(reduction * 100).toFixed(1)}% too small`);
+      assert(reduction >= .30, `${destination} reduction ${(reduction * 100).toFixed(1)}% too small`);
       await capture(`1363-compact-${destination.toLowerCase().replaceAll(' ', '-')}`);
       if (directory) {
         assert.equal(await page.locator('.ws-stream-description').count(), 0);
@@ -153,6 +153,45 @@ try {
       }
     }
     await page.locator('.work-sidebar').getByRole('button', { name: 'Workstreams', exact: true }).click();
+  });
+  await check('Compact review is materially denser with keyboard-accessible timeline and visible blockers', async () => {
+    await choose(page, 'Layout', 'Standard');
+    await page.getByRole('button', { name: 'Review Network', exact: true }).click();
+    await page.getByRole('button', { name: 'All tasks', exact: true }).click();
+    const measure = () => page.locator('.ws-task-row').evaluateAll(nodes => nodes.map(node => ({ title: node.getAttribute('aria-label'), height: node.getBoundingClientRect().height })));
+    const standard = await measure(); assert(standard.length > 0);
+    const blockers = await page.locator('.ws-blocker').allTextContents();
+    await choose(page, 'Layout', 'Compact');
+    const compact = await measure();
+    assert.deepEqual(compact.map(row => row.title), standard.map(row => row.title));
+    assert.deepEqual(await page.locator('.ws-blocker').allTextContents(), blockers);
+    const standardMean = standard.reduce((sum, row) => sum + row.height, 0) / standard.length;
+    const compactMean = compact.reduce((sum, row) => sum + row.height, 0) / compact.length;
+    const reduction = 1 - compactMean / standardMean;
+    results.push({ name: 'Workstream review same-data row-height comparison', pass: true, standard, compact, standardMean, compactMean, reduction });
+    assert(reduction >= .30, `Review reduction ${(reduction * 100).toFixed(1)}% too small`);
+    const row = page.locator('.ws-task-row').filter({ has: page.locator('.ws-latest') }).first();
+    const timeline = row.locator('.ws-task-timeline');
+    assert.equal(await timeline.getAttribute('open'), null);
+    assert.equal(await row.locator('.ws-latest').isVisible(), false);
+    const summary = timeline.locator(':scope > summary');
+    assert((await summary.boundingBox()).height >= 44);
+    await summary.focus(); await page.keyboard.press('Enter');
+    assert(await row.locator('.ws-latest').isVisible());
+    await page.keyboard.press('Enter'); assert.equal(await row.locator('.ws-latest').isVisible(), false);
+    await capture('1363-compact-review-collapsed');
+    await page.getByRole('combobox', { name: 'Task status', exact: true }).click();
+    assert((await page.getByRole('option').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height))).every(height => height >= 44));
+    await page.keyboard.press('Escape');
+    await row.getByRole('button', { name: 'Add update', exact: true }).click();
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    assert(await page.locator('.ws-workspace').evaluate(node => node.scrollWidth <= node.clientWidth + 1), 'Review overflow beside desktop editor');
+    const contentRight = await page.locator('.ws-workspace').evaluate(node => node.getBoundingClientRect().right);
+    const panelLeft = (await page.locator('.updates-panel').boundingBox()).x;
+    assert(contentRight <= panelLeft, 'Compact review must reserve editor width');
+    await capture('1280-compact-review-editor');
+    await page.getByRole('button', { name: 'Close updates', exact: true }).click();
+    await page.setViewportSize({ width: 1363, height: 1000 }); await back();
   });
   await check('Compact filters retain all four controls, functional filters, count and clear', async () => {
     await page.getByRole('textbox', { name: 'Search workstreams', exact: true }).fill('Network');
@@ -251,6 +290,8 @@ try {
     for (const layout of ['Standard', 'Compact']) {
       await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
       const navigation = page.getByRole('dialog');
+      assert.equal(await navigation.getByRole('button', { name: 'Manage', exact: true }).count(), 0);
+      for (const name of ['ADRs', 'Goals', 'Shared tags', 'People']) assert(await navigation.getByRole('button', { name, exact: true }).isVisible());
       await navigation.getByRole('combobox', { name: 'Start page', exact: true }).waitFor();
       await navigation.getByRole('combobox', { name: 'Layout', exact: true }).click(); await page.getByRole('option', { name: layout, exact: true }).click();
       assert.equal(await page.evaluate(key => localStorage.getItem(key), layoutKey), layout.toLowerCase());

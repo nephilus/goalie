@@ -43,7 +43,20 @@ export function AdrProvider(props: ProviderProps) {
   function guard(action: () => void) { if (dirty) { pending.current = action; setDiscard(true); } else action(); }
   function rememberTrigger() { if (!overlayOpen) { trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; triggerKey.current = trigger.current?.getAttribute('data-adr-focus') ?? null; sourceNavigation.current = false; } }
   function close() { if (saving) return; guard(() => { setOverlay(null); setInbox(false); setDirty(false); }); }
-  function restore(event: Event) { event.preventDefault(); requestAnimationFrame(() => { if (!activeOverlay.current && !sourceNavigation.current) { const target = trigger.current?.isConnected ? trigger.current : triggerKey.current ? document.querySelector<HTMLElement>(`[data-adr-focus="${CSS.escape(triggerKey.current)}"]`) : null; target?.focus(); } sourceNavigation.current = false; }); }
+  function restore(event: Event) {
+    event.preventDefault();
+    requestAnimationFrame(() => {
+      if (!activeOverlay.current && !sourceNavigation.current) {
+        const target = trigger.current?.isConnected ? trigger.current : triggerKey.current ? document.querySelector<HTMLElement>(`[data-adr-focus="${CSS.escape(triggerKey.current)}"]`) : null;
+        // A layout change in another tab can move the opener into a closed timeline.
+        for (let parent = target?.parentElement; parent; parent = parent.parentElement) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+        }
+        target?.focus();
+      }
+      sourceNavigation.current = false;
+    });
+  }
   const value: Workspace = { ...props, onOpenItem: async (itemId, updateId) => { setNavigating(true); try { const result = await props.onOpenItem(itemId, updateId); sourceNavigation.current = result !== false; return result; } finally { setNavigating(false); } }, refreshKey, overlayOpen, refresh: () => setRefreshKey(key => key + 1), openAdr: id => guard(() => { rememberTrigger(); setInbox(false); setOverlay({ mode: 'detail', id }); }), createAdr: itemId => guard(() => { rememberTrigger(); setOverlay({ mode: 'create', itemId }); }), openInbox: () => guard(() => { rememberTrigger(); setOverlay(null); setInbox(true); }) };
   return <AdrContext.Provider value={value}>{props.children}
     <Dialog open={!!overlay} modal={true} onOpenChange={open => { if (!open) close(); }}><DialogContent className="adr-dialog" aria-describedby={undefined} onCloseAutoFocus={restore} onEscapeKeyDown={event => { const picker = (event.target as HTMLElement).closest<HTMLDetailsElement>('.adr-mentions[open]'); if (picker) { event.preventDefault(); picker.open = false; picker.querySelector('summary')?.focus(); } }} onInteractOutside={event => { event.preventDefault(); if (!discard && !navigating) close(); }}>

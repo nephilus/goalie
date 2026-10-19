@@ -1,6 +1,7 @@
 import type { Item, Snapshot, Workstream } from '../shared/work';
 import { timelineByItemId, type TimelineEntry } from './work-timeline';
 import type { UseWorkAssessmentsResult } from './use-work-assessments';
+import { currentDecisionLabel } from './work-assessment-display';
 
 export type ReviewWindow = 7 | 14 | 30;
 export type AttentionReason = 'blocked' | 'quiet' | 'decision';
@@ -34,11 +35,7 @@ const increment = (counts: ItemCounts, item: Item) => { counts[item.parentId ? '
 
 /** Only fresh, in-scope decisions can contribute to Attention. */
 export function hasCurrentDecision(itemId: string, assessment?: DecisionAssessment): boolean {
-  if (!assessment || !assessment.scopeItemIds.has(itemId) || assessment.pendingIds.has(itemId) ||
-    assessment.errorsByItemId.has(itemId) || assessment.refreshRequiredIds.has(itemId)) return false;
-  const entry = assessment.entriesByItemId.get(itemId);
-  return entry?.state === 'current' && entry.currentInputKey !== null &&
-    entry.currentInputKey === entry.assessment?.inputKey && entry.assessment.labels.decision === 'needed';
+  return currentDecisionLabel(itemId, assessment) === 'needed';
 }
 
 /** Pure snapshot derivation. The caller supplies its clock, including null during SSR. */

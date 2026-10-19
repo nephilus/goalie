@@ -178,6 +178,26 @@ try {
     await page.locator('.adr-content').getByText(`${marker} Decision`, { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Close ADR', exact: true }).click();
   });
+  await check('Closing ADR after a cross-tab Compact change reveals and focuses its timeline opener', async () => {
+    const row = page.getByRole('article', { name: `Task: ${task}`, exact: true, includeHidden: true });
+    const opener = row.locator('.ws-latest').getByRole('button', { name: 'Open ADR', exact: true });
+    const focusKey = await opener.getAttribute('data-adr-focus'); assert(focusKey);
+    await opener.click(); await page.getByRole('button', { name: 'Close ADR', exact: true }).waitFor();
+    const other = await page.context().newPage(); await other.goto(base.origin); await other.waitForLoadState('networkidle');
+    await other.getByRole('combobox', { name: 'Layout', exact: true }).click();
+    await other.getByRole('option', { name: 'Compact', exact: true }).click();
+    await page.locator('.work-layout-compact').waitFor();
+    // Chrome may auto-reveal a newly reparented focus target. Exercise the closed case too.
+    await row.locator('.ws-task-timeline').evaluate(node => { node.open = false; });
+    assert.equal(await row.locator('.ws-task-timeline').getAttribute('open'), null);
+    await page.getByRole('button', { name: 'Close ADR', exact: true }).click();
+    await page.waitForFunction(key => document.activeElement?.getAttribute('data-adr-focus') === key, focusKey);
+    assert(await opener.isVisible()); assert.notEqual(await row.locator('.ws-task-timeline').getAttribute('open'), null);
+    await capture('compact-adr-restored-focus');
+    await other.getByRole('combobox', { name: 'Layout', exact: true }).click();
+    await other.getByRole('option', { name: 'Standard', exact: true }).click();
+    await page.locator('.work-layout-compact').waitFor({ state: 'detached' }); await other.close();
+  });
   await check('Reload persists the same immutable activity identifiers and content', async () => {
     await page.reload();
     await page.waitForLoadState('networkidle');

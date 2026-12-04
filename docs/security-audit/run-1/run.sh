@@ -6,7 +6,7 @@
 #   /usr         trusted OS toolchain, ro
 #   /etc         curated config files only (resolv/nss/hosts/ssl/passwd/...)
 #   /src         TARGET repo, ro; .env masked (/dev/null); .local/ tmpfs-masked
-#                except .local/goalie-features-<id>/tools/pg0 (ro)
+#                except .local/audit-tools/pg0 (ro)
 #   /opt/node    the target's own node 24.14 toolchain, ro
 #   /tmp/rw      sealed tmpfs (128 MiB): cumulative-bounded RAM-backed scratch.
 #                Persisted between invocations as ONE tar file
@@ -51,7 +51,7 @@ WB() {
     --ro-bind "$TARGET" /src \
     --ro-bind /dev/null /src/.env \
     --tmpfs /src/.local \
-    --ro-bind "$PG0" /src/.local/goalie-features-<id>/tools/pg0 \
+    --ro-bind "$PG0" /src/.local/audit-tools/pg0 \
     --ro-bind "$NODE_DIR" /opt/node \
     --size 134217728 --tmpfs /tmp/rw \
     --ro-bind "$TAR" /tmp/in.tar \

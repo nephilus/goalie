@@ -1,0 +1,578 @@
+[
+ {
+  "verdict": "rejected",
+  "fingerprint": "app/server/work-assessment.server.ts:readWorkAssessments:unscoped-assessment-records-and-source-context",
+  "title": "Assessment read endpoints return saved assessment labels and reconstructed sourceContext for items outside the caller's saved scope and to viewers",
+  "description": "Claimed that GET /api/work/assessments (index) and GET /api/work/assessments?itemId= (details) require only an authenticated session, that readWorkAssessments reads every simple_work_assessments row globally and attaches the stored assessment summary and a sourceContext rebuilt from the snapshot for every item, and that because neither path consults the caller's saved assessment preference, scope, or role while the write path rejects out-of-scope editors (403 assessment_out_of_scope) and viewers (403 forbidden), the read paths violate an intended scope/role read boundary.",
+  "claimed_root_cause": "readWorkAssessments/readAssessmentDetails (app/server/work-assessment.server.ts:131-158) read simple_work_assessments globally through readStoredRecords (line 58) and attach the stored record, its summary, and a sourceContext built by sourceContextFor (line 126) for every snapshot item without applying the scope/role predicate enforced on the write path by prepareAssessment and assertInRunScope.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "app/routes/work-api.ts",
+    "line": 89,
+    "scope": "loader GET /api/work/assessments",
+    "description": "After requireAuth, calls readWorkAssessments(auth.person, assessmentItemId(url)) with no role or scope check; assessmentItemId only validates the itemId query value shape."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assessment.server.ts",
+    "line": 145,
+    "scope": "readWorkAssessments",
+    "description": "Dispatches to readAssessmentDetails(itemId) or builds an index entry for every snapshot item; only readPreferenceState(actor.id) is consulted, never for filtering."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assessment.server.ts",
+    "line": 58,
+    "scope": "readStoredRecords",
+    "description": "SELECT item_id, input_key, record FROM simple_work_assessments with no scope, participant, or role filter."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assessment.server.ts",
+    "line": 140,
+    "scope": "readAssessmentDetails",
+    "description": "For any existing record builds sourceContext via sourceContextFor (line 126) from the snapshot; the only gate is that the item exists in the snapshot (line 133)."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assessment.server.ts",
+    "line": 157,
+    "scope": "readWorkAssessments index response",
+    "description": "Returns entries carrying the stored assessment summary for every snapshot item alongside the caller's own scopeItemIds, so an item absent from scopeItemIds still carries its assessment."
+   },
+   {
+    "kind": "sink",
+    "file": "app/routes/work-api.ts",
+    "line": 90,
+    "scope": "JSON response",
+    "description": "Serializes the index (entries with assessment summaries) or details (record plus sourceContext) to the authenticated caller."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "app/server/work-assessment.server.ts",
+    "line": 100,
+    "description": "assertInRunScope rejects out-of-scope items for the write path with 403 assessment_out_of_scope, establishing the intended scope boundary."
+   },
+   {
+    "file": "app/server/work-assessment.server.ts",
+    "line": 198,
+    "description": "prepareAssessment rejects viewers with 403 forbidden before any assessment is run, establishing the role boundary."
+   },
+   {
+    "file": "app/server/work-assessment.server.ts",
+    "line": 133,
+    "description": "Details path only checks that the item exists in the snapshot; it never checks the actor's scope, enabled preference, or role."
+   },
+   {
+    "file": "app/shared/work-assessment.ts",
+    "line": 173,
+    "description": "assessmentDetailsSchema exposes record and sourceContext (title, description, status, blocker, latest 20 update bodies) to the client."
+   },
+   {
+    "file": "app/server/work-assessment.server.ts",
+    "line": 126,
+    "description": "sourceContextFor rebuilds the bounded assessment input from the current snapshot for any stored record."
+   },
+   {
+    "file": "agents/verify05/artifacts/evidence/verify05-repro.txt",
+    "line": 1,
+    "description": "Run artifact (audit run dir, not repo): independent pg0 reproduction; out-of-scope editor and viewer received the current assessment entry, labels and full sourceContext while their own assessWorkItem was rejected 403."
+   },
+   {
+    "file": "tests/work-assessment-integration.test.ts",
+    "line": 123,
+    "description": "After an editor's assessment, the test asserts readWorkAssessments(viewer, 'model-item').record.labels equals the editor's labels: a viewer (role cannot run assessments, saved scope null at :133-134) is expected to read the shared result."
+   },
+   {
+    "file": "tests/work-assessment-integration.test.ts",
+    "line": 146,
+    "description": "readWorkAssessments(viewer, 'model-item') must still return the same assessedAt after the editor's scope is narrowed so model-item is out of scope (:137-138) and widened again, under the assertion message 'scope changes do not invalidate shared results'."
+   },
+   {
+    "file": "tests/work-assessment-integration.test.ts",
+    "line": 141,
+    "description": "After the editor's scope excludes model-item (:137-138), the test asserts the shared simple_work_assessments row survives ('narrowing scope must not delete shared results'), and :125-126 requires the same input key to reuse the shared result: assessments are workspace-shared derived state keyed by input, not per-caller."
+   },
+   {
+    "file": "tests/work-assessment-integration.test.ts",
+    "line": 184,
+    "description": "The details path (record plus sourceContext) is exercised as readWorkAssessments(viewer, 'model-item') and its sourceContext.asOf is asserted for the viewer; :189-195 assert the viewer's details go stale/null on source change, i.e. viewer details reads are intended behavior, not an accident."
+   },
+   {
+    "file": "app/routes/work.tsx",
+    "line": 489,
+    "description": "UI copy states the intended model explicitly: 'Viewer access can inspect shared assessments but cannot run them.'"
+   },
+   {
+    "file": "app/routes/work.tsx",
+    "line": 107,
+    "description": "Assessment badges are only rendered for in-scope items, and app/lib/use-work-assessments.ts:422-432 restricts run candidates to scopeItemIds; scope governs run eligibility and UI selection, not read visibility."
+   },
+   {
+    "file": "app/server/work.server.ts",
+    "line": 41,
+    "description": "selectSnapshot gives every authenticated principal (viewer included) the full items table (title, description, status, blocker) and all updates bodies; sourceContext (app/shared/work-assessment.ts:52-58, buildAssessmentInput) is only those same fields plus the update kind/createdAt, so it discloses nothing the reader cannot already read from GET /api/work."
+   }
+  ],
+  "reason": "The claimed read ACL does not exist in the intended contract. The repository's own integration test pins the opposite read model: tests/work-assessment-integration.test.ts:123-124 asserts a viewer (role that cannot run assessments, scope null at :133-134) reads the editor's shared record labels via readWorkAssessments(viewer, 'model-item'); :146 requires that same viewer read to return the unchanged assessedAt after the editor's scope is narrowed so the item is out of scope (:137-138), with :141 requiring the shared row to survive narrowing and :125-126 requiring identical input keys to reuse one shared result. The details path (record plus sourceContext) is likewise exercised as a viewer read at :183-184 and :189-195. app/routes/work.tsx:489 states the model in product copy: 'Viewer access can inspect shared assessments but cannot run them.' Scope governs run eligibility (assessWorkItem 403 assessment_out_of_scope) and the caller's own UI selection (work.tsx:107, use-work-assessments.ts:422-432), not read visibility. No disclosure boundary is crossed either: selectSnapshot (app/server/work.server.ts:41-69) already gives every authenticated principal, viewers included, the full item title, description, status, blocker and every update body, and sourceContext (app/shared/work-assessment.ts:52-58 via buildAssessmentInput) is only those same fields plus update kind/createdAt; assessment labels and timestamps are shared derived workspace state the tests require to be readable. The demonstrated behavior matches the intended shared read model, so the candidate is refuted, not a vulnerability."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "charts/goalie/templates/deployment.yaml:openjev-key-init-0440-source-copy",
+  "title": "Chart's 0440 OpenJev Secret projection is a deliberate, same-pod-private handoff to the app's 0600 reader, not an exposure beyond the workload boundary",
+  "description": "The chart projects the operator-supplied OpenJev key Secret item at defaultMode 0440 into an init-container-only mount, and a same-image non-root init container copies it verbatim into a size-limited memory emptyDir as 0600 owned by 65532, which is the only copy the app mounts (read-only). The app's readPrivateApiKey mode rule (mode & 077 === 0) is satisfied by the destination, and docs/deployment.md:187-191 documents this exact design. The 0440 source is readable only by principals already inside the goalie pod (fsGroup 65532 / the same UID-GID pair that also owns and reads the 0600 destination and holds OPENJEV_API_KEY_FILE), so the projection adds no reader that the 0600 destination does not already have; the claimed 'lower-trust reader of the source group' is not source-visible and is not a weaker principal than the app container itself. No sink or boundary effect is demonstrated.",
+  "claimed_root_cause": "The chart selects a 0440 Secret projection for a bearer credential and relies on an init-container copy to satisfy the app's private-mode rule, instead of projecting the key at 0600 (or 0400) so that the app's own private-file invariant holds for every copy of the key; the init program does not verify the source mode either.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 220,
+    "scope": "volumes.openjev-source",
+    "description": "Operator-supplied Secret item projected with defaultMode 0440, path api-key (confirmed at line 223)."
+   },
+   {
+    "kind": "propagation",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 92,
+    "scope": "initContainers[openjev-key].volumeMounts",
+    "description": "0440 source directory mounted readOnly into the openjev-key init container only (lines 91-94); no other template references it."
+   },
+   {
+    "kind": "propagation",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 80,
+    "scope": "initContainers[openjev-key].command",
+    "description": "Inline Bun program reads OPENJEV_SOURCE and writes OPENJEV_DEST with mode 0600 then chmod 0600 (lines 76-83); runs under containerSecurityContext (non-root 65532, readOnlyRootFilesystem, drop ALL)."
+   },
+   {
+    "kind": "propagation",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 158,
+    "scope": "containers[goalie].env.OPENJEV_API_KEY_FILE",
+    "description": "App pointed at /run/goalie/openjev/api-key, the 0600 destination, mounted readOnly (lines 195-198)."
+   },
+   {
+    "kind": "sink",
+    "file": "app/server/work-assist.server.ts",
+    "line": 146,
+    "scope": "readPrivateApiKey",
+    "description": "App enforces mode & 077 === 0 and strict printable content on the destination it is given; it never reads the 0440 source."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 223,
+    "description": "defaultMode: 0440 for the openjev-source Secret volume; the mount is readOnly and init-container-only."
+   },
+   {
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 82,
+    "description": "writeFile(destination, key, { mode: 0o600 }) and chmod 0600, matching the app's private-file rule."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 146,
+    "description": "if ((mode & 0o077) !== 0) throw new Error('not private') - applies only to OPENJEV_API_KEY_FILE, which the chart sets to the 0600 destination."
+   },
+   {
+    "file": "docs/deployment.md",
+    "line": 189,
+    "description": "Documented design: same-image nonroot init container copies the projected 0440 source into a size-limited memory volume as UID65532/mode0600; the app mounts only that destination read-only."
+   },
+   {
+    "file": "charts/goalie/values.yaml",
+    "line": 22,
+    "description": "podSecurityContext runAsUser/runAsGroup/fsGroup 65532: the only principals able to open the 0440 item are the pod's own containers, which also read the 0600 destination."
+   },
+   {
+    "file": "charts/goalie/templates/networkpolicy.yaml",
+    "line": 6,
+    "description": "NetworkPolicy is disabled by default and contains no openjev reference; no cross-workload key access path exists in the chart."
+   }
+  ],
+  "reason": "The trace's first entry (0440 Secret projection) and final entry (app's private-mode check) are real, but the claimed security effect does not follow. The 0440 item is mounted only into the goalie pod's own init container, and the only group/UID that can read it (65532) is exactly the principal that owns and reads the 0600 destination and holds OPENJEV_API_KEY_FILE; no chart-visible workload, service account, or principal gains access to the key that would not already have it through the app container. The 0440-to-0600 copy is a documented, deliberate projection design (docs/deployment.md:187-191), and the app's mode rule is evaluated on the file it is configured to open, which the chart sets to the 0600 destination. The residual 'lower-trust GID 65532 reader in the namespace' is not source-visible and is not a weaker principal than the pod's own app container, so it cannot establish a boundary crossing; the candidate's own first blocker (cannot assume uid/gid 65532) is not decisive because the decisive facts are source-visible and refute the exposure claim. The separate newline-terminated-key behavior (verbatim copy then strict-content rejection causing 503 assist_unavailable) is a functional availability defect, not a credential-exposure vulnerability, and does not support this fingerprint."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "charts/goalie/templates/deployment.yaml:openjev-key-init-verbatim-copy-newline",
+  "title": "Chart OpenJev key projection copies Secret bytes verbatim, so a newline-terminated key is rejected by the app's private-key reader",
+  "description": "The openjev-key init container copies the mounted Secret item byte-for-byte into the memory emptyDir and rejects only an all-whitespace source (charts/goalie/templates/deployment.yaml:80-82). The application's readPrivateApiKey requires the file content to equal its trimmed form and to contain only printable non-space ASCII (app/server/work-assist.server.ts:148). A provider API key stored with a trailing newline - the natural result of `kubectl create secret generic --from-file=api-key=key.txt` for a text file, or of `echo`/`printf '%s\\n'` pipelines - is therefore projected successfully but rejected by the app: loadConfig throws AssistError 503 assist_unavailable and assistStatus() returns {enabled:false, model:null} (work-assist.server.ts:151,169-175), so the operator's own deployment silently runs with OpenJev assistance disabled. This is an operability defect in the operator-supplied configuration path, not a security boundary violation: the Secret content is supplied solely by the operator/CI, no lower-trust principal can write or influence it through any repository path, the failure is fail-closed, and the private-key mode check remains intact.",
+  "claimed_root_cause": "The init program (charts/goalie/templates/deployment.yaml:76-83) copies the source verbatim and validates only key.trim() !== '', while app/server/work-assist.server.ts:148 rejects any content where key !== key.trim(); the two components disagree on the accepted key encoding and neither the chart nor the app normalizes or validates the projection end to end.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 220,
+    "scope": "volumes.openjev-source",
+    "description": "Operator/CI-supplied Secret item (key 'api-key') is projected at 0440 as /var/run/goalie/openjev-source/api-key; no lower-trust principal writes this Secret."
+   },
+   {
+    "kind": "propagation",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 80,
+    "scope": "initContainers[openjev-key].command",
+    "description": "readFile(source, 'utf8') then writeFile(destination, key, { mode: 0o600 }): bytes copied verbatim; only an all-whitespace key is rejected."
+   },
+   {
+    "kind": "propagation",
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 158,
+    "scope": "containers[goalie].env.OPENJEV_API_KEY_FILE",
+    "description": "App container reads /run/goalie/openjev/api-key from the memory emptyDir."
+   },
+   {
+    "kind": "sink",
+    "file": "app/server/work-assist.server.ts",
+    "line": 148,
+    "scope": "readPrivateApiKey",
+    "description": "key !== key.trim() or non-printable bytes throw 'invalid key', surfaced as 503 assist_unavailable and assistStatus().enabled = false; fail-closed, mode check intact."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 81,
+    "description": "if (!key.trim()) throw new Error(\"OpenJev API key is empty\") - the only content check performed by the projection."
+   },
+   {
+    "file": "charts/goalie/templates/deployment.yaml",
+    "line": 82,
+    "description": "await writeFile(destination, key, { mode: 0o600 }) - verbatim copy including any trailing newline."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 148,
+    "description": "if (!key || key !== key.trim() || !/^[\\x21-\\x7e]+$/.test(key)) throw new Error('invalid key')."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 151,
+    "description": "Any readPrivateApiKey failure becomes AssistError 503 assist_unavailable; assistStatus() then reports enabled: false."
+   },
+   {
+    "file": "tests/kubernetes/fixtures.mjs",
+    "line": 20,
+    "description": "Acceptance fixture key 'synthetic-openjev-key' has no trailing newline, so the chart qualification cannot detect the mismatch."
+   },
+   {
+    "file": "docs/deployment.md",
+    "line": 187,
+    "description": "Documents the 0440-to-0600 copy but gives no key-encoding guidance or validation."
+   }
+  ],
+  "reason": "Classification: hardening/operability, not a security boundary. (1) The input is entirely operator/CI-controlled: the only producer of the Secret bytes is openjev.apiKeySecretRef (deployment.yaml:220-226); no app route, MCP tool, work command, or other repository path writes or influences it, so no lower-trust principal exists. (2) The consequence is same-principal self-impact: OpenJev assistance for the operator's own deployment fails closed with 503 assist_unavailable and assistStatus().enabled=false; there is no disclosure, no authorization change, and no control defeat - the app's own validation refuses the key and the 0600 private-mode check still holds. (3) The mechanics were reproduced in the sealed sandbox (init program exits 0 and writes the newline-terminated key at mode 0600; readPrivateApiKey returns null for it and the key for the trimmed form), but a real operability defect with no crossed trust boundary does not meet the confirmed-finding boundary-and-result requirement. Remediation is hardening: trim and validate the key in the init program and add a newline-terminated acceptance fixture."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "goalie/adr/approval-binding/owning-item-title-mutation",
+  "title": "Owning task rename does not invalidate an approved ADR (conforming behavior, not a vulnerability)",
+  "description": "Renaming a task that owns an approved ADR via item.update leaves the ADR at status=approved with approval.mode=verified and the original approver attribution. This was reproduced, but it conforms to the documented contract: the ADR approval binding covers the ADR's own decision fields and requester/approver identities, and the owning item's title is presented as surrounding context, not as part of the approval-bound decision.",
+  "claimed_root_cause": "adr.server.ts approvalContentChanged() compares only contentKeys plus requester/approver identity; the owning item's title (simple_items.title) is never compared, and the item.update path never resets dependent ADRs.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "app/routes/work-api.ts",
+    "line": 140,
+    "scope": "POST /api/work action",
+    "description": "Authenticated editor submits an item.update command; executeWork runs with the server-side authenticated person."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work.server.ts",
+    "line": 350,
+    "scope": "applyCommand case 'item.update'",
+    "description": "The simple_items row's title is overwritten inside the workspace-locked transaction; no simple_adrs row is read or modified."
+   },
+   {
+    "kind": "sink",
+    "file": "app/server/adr.server.ts",
+    "line": 97,
+    "scope": "executeAdr adr.update transition gate",
+    "description": "Approval reset occurs only on adr.update when approvalContentChanged() is true; an item rename never reaches this path, so the ADR keeps its approved status and attribution."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "docs/adr-spec.md",
+    "line": 19,
+    "description": "'The backend keeps the owning item immutable after creation and uses the item's title as context' — immutability refers to the ADR's owning-item binding, not to the task title."
+   },
+   {
+    "file": "app/server/adr.server.ts",
+    "line": 69,
+    "description": "saveAdr's update WHERE id=$1 AND item_id=$2 AND creator_id=$3 enforces the immutable owner/creator binding at the SQL write boundary."
+   },
+   {
+    "file": "app/server/adr.server.ts",
+    "line": 61,
+    "description": "contentKeys includes the ADR's own 'context' field, which approvalContentChanged compares."
+   },
+   {
+    "file": "docs/adr-spec.md",
+    "line": 34,
+    "description": "'Editing decision content or requester/approver invalidates the prior approval or pending request and returns the record to Draft' — no mention of the owning item's title."
+   },
+   {
+    "file": "app/components/adr-workspace.tsx",
+    "line": 166,
+    "description": "UI states 'Saving content or identity changes resets approval to Draft', matching the spec's scope."
+   },
+   {
+    "file": "tests/adr-integration.test.ts",
+    "line": 191,
+    "description": "Tests pin invalidation on ADR content edits (context change resets to Draft) and item deletion blocking (line 360); none asserts that renaming the owning item invalidates approval."
+   }
+  ],
+  "reason": "The observed mechanics are accurate but the asserted guarantee is not in the documentation or tests: the spec's immutability sentence is about the ADR's item_id/creator binding, and the approval-bound decision context is the ADR's own content fields. A task rename changing only the displayed label is conforming behavior; the record's intended_behavior and remediation (approval reset on rename) invent a contract and would add an undocumented coupling. At most an optional product preference (e.g. freezing the title of ADR-owning items), not a source-grounded vulnerability."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "goalie/auth/oidc/callback-issuer-binding-uses-discovered-issuer",
+  "title": "OIDC callback validates the ID token issuer against the discovery-verified issuer, which openid-client pins to the configured OIDC_ISSUER",
+  "description": "completeLogin compares the ID token 'iss' claim with client.serverMetadata().issuer (app/server/auth.server.ts:184), and the claim was already validated by oauth4webapi against that same metadata issuer (validateIssuer, oauth4webapi/build/index.js:1321-1330, called from validateIdTokenClaims at :1393-1398). The candidate claims that metadata issuer is merely 'the issuer advertised by whatever document answered the discovery request'. That is false for this stack: oauth4webapi performs the discovery request with redirect:'manual' (build/index.js:225-239) and processDiscoveryResponse rejects any body whose issuer differs from the requested issuer (build/index.js:295-312); openid-client performDiscovery additionally re-checks new URL(as.issuer).href !== server.href and throws 'discovered metadata issuer does not match the expected issuer' (openid-client/build/index.js:287-297). Because the discovery URL is derived from config.oidcIssuer (auth.server.ts:73), serverMetadata().issuer is necessarily equal to config.oidcIssuer, so the pending_auth issuer binding at auth.server.ts:167 and the token check at :184 validate the same value. A redirect to a different discovery document is not followed, and a document advertising another issuer is rejected. The only remaining path is an attacker who can substitute the whole HTTPS response at the configured issuer host (DNS/TLS/host compromise), in which case they can equally substitute the configured issuer string itself and the claimed root cause (a distinct discovered-vs-configured binding gap) does not exist; that is generic IdP-host compromise, not an app-side binding defect. The hunter's own artifact contains only the harness output header with no observed result, and its 'rogue IdP at a different issuer' could not have been accepted through this code path.",
+  "claimed_root_cause": "The token issuer check at app/server/auth.server.ts:184 uses client.serverMetadata().issuer (discovered) rather than config.oidcIssuer, so the value validated is attacker-influenceable whenever the discovery fetch is redirected or its host is taken over.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "app/routes/auth.ts",
+    "line": 15,
+    "scope": "loader",
+    "description": "GET /auth/callback dispatches to completeLogin"
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/auth.server.ts",
+    "line": 73,
+    "scope": "oidcClient",
+    "description": "discovery(config.oidcIssuer, ...) derives the discovery URL from the configured OIDC_ISSUER"
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/auth.server.ts",
+    "line": 167,
+    "scope": "completeLogin",
+    "description": "pending_auth issuer is compared with config.oidcIssuer.toString()"
+   },
+   {
+    "kind": "sink",
+    "file": "app/server/auth.server.ts",
+    "line": 184,
+    "scope": "completeLogin",
+    "description": "issuer claim compared with client.serverMetadata().issuer, which openid-client/oauth4webapi guarantee equals the configured issuer"
+   }
+  ],
+  "evidence": [
+   {
+    "file": "node_modules/openid-client/build/index.js",
+    "line": 287,
+    "description": "performDiscovery throws when the discovered metadata issuer href differs from the requested issuer URL"
+   },
+   {
+    "file": "node_modules/oauth4webapi/build/index.js",
+    "line": 309,
+    "description": "processDiscoveryResponse rejects a discovery body whose issuer differs from the expected issuer"
+   },
+   {
+    "file": "node_modules/oauth4webapi/build/index.js",
+    "line": 237,
+    "description": "discovery request uses redirect:'manual', so a redirect to another discovery document is not followed"
+   },
+   {
+    "file": "node_modules/oauth4webapi/build/index.js",
+    "line": 1322,
+    "description": "validateIssuer compares the ID token iss claim with as.issuer, the discovery-verified issuer"
+   },
+   {
+    "file": "app/server/auth.server.ts",
+    "line": 184,
+    "description": "callback issuer check uses the same discovery-verified issuer; no gap between configured and validated issuer"
+   },
+   {
+    "file": "app/server/auth.server.ts",
+    "line": 73,
+    "description": "discovery is requested from config.oidcIssuer, so the metadata issuer is pinned to the configured value"
+   }
+  ],
+  "reason": "Independent sandbox verification (evidence/oidc-issuer-binding.txt) with completeLogin and a loopback fixture IdP: when the discovery document served at the configured OIDC_ISSUER advertised a different issuer, openid-client refused discovery with OAUTH_JSON_ATTRIBUTE_COMPARISON_FAILED ('discovered metadata issuer does not match the expected issuer') and no token was requested or accepted; the control with a matching issuer proceeded to session creation, showing the harness exercises the real path. Source confirms openid-client 6.8.8 and oauth4webapi use redirect:'manual' and compare the discovered issuer to the requested issuer, so serverMetadata().issuer always equals config.oidcIssuer and auth.server.ts:184 is not attacker-influenceable except by compromise of the configured issuer host itself, which is not an app-side binding defect. The candidate's claimed root cause is refuted; the hunter's artifact contains no observed result supporting acceptance."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "goalie:readWork:adr-history-comment:all-authenticated-snapshot",
+  "title": "GET /api/work snapshot exposes ADR history comments to every authenticated viewer (intended shared read model, not a boundary violation)",
+  "description": "readWork builds snapshot.adrActivities from simple_adr_history rows including the free-text comment, and GET /api/work (app/routes/work-api.ts:93) and the SSR loader (app/routes/work.tsx:42) return that snapshot to every authenticated principal. The mechanics are real and reproduced, but they implement the documented read model: viewers read shared work and ADRs (PRODUCT.md:20, docs/adr-spec.md:33), history is a full record snapshot (docs/adr-spec.md:37), and the approver UI states the required review comment 'becomes part of history' (app/components/adr-workspace.tsx:174). Service tests pin exactly this behavior: readWork(viewer).adrActivities equals all history rows including comments (tests/adr-service.test.ts:216-224), a viewer reads history with approval snapshot data (tests/adr-service.test.ts:93-99), and the timeline renders comments for every ADR action (tests/work-timeline.test.ts:54-59). No principal receives data the documented model withholds; the only private per-person state (stars, notification read state) remains scoped.",
+  "claimed_root_cause": "app/server/work.server.ts:54 selects simple_adr_history.comment for all rows and app/server/work.server.ts:71 projects it into snapshot.adrActivities without principal-scoped filtering, so non-participant viewers receive reviewer commentary through the workspace snapshot.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "app/routes/work-api.ts",
+    "line": 93,
+    "scope": "GET /api/work loader",
+    "description": "loader calls readWork(auth.person) after requireAuth and serializes the returned snapshot for any authenticated principal."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work.server.ts",
+    "line": 54,
+    "scope": "selectSnapshot",
+    "description": "Queries simple_adr_history selecting comment for every row with no participant filter."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work.server.ts",
+    "line": 71,
+    "scope": "selectSnapshot",
+    "description": "Maps each row to adrActivities including comment verbatim; snapshotSchema accepts it as a nullable string."
+   },
+   {
+    "kind": "sink",
+    "file": "app/components/adr-timeline-entry.tsx",
+    "line": 12,
+    "scope": "AdrTimelineContent",
+    "description": "Renders activity.comment in the item timeline for every role that can open it, including viewers."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "PRODUCT.md",
+    "line": 20,
+    "description": "Role definition: 'Viewer: reads shared work and ADRs' - viewers are intended to read ADR content including history."
+   },
+   {
+    "file": "docs/adr-spec.md",
+    "line": 37,
+    "description": "History attributes every mutation to the authenticated actor, with time and a full record snapshot - the documented shared read model."
+   },
+   {
+    "file": "app/components/adr-workspace.tsx",
+    "line": 174,
+    "description": "Approver-facing copy: the required changes-request comment 'becomes part of history', i.e. is intended to be visible in history."
+   },
+   {
+    "file": "tests/adr-service.test.ts",
+    "line": 216,
+    "description": "Service test asserts readWork(viewer).adrActivities deep-equals every simple_adr_history row including its comment."
+   },
+   {
+    "file": "tests/adr-service.test.ts",
+    "line": 93,
+    "description": "Viewer calls readAdrHistory and the test asserts approval snapshot data is returned - intended viewer-visible history."
+   },
+   {
+    "file": "tests/work-timeline.test.ts",
+    "line": 54,
+    "description": "Every ADR action renders its historical comment in the shared timeline component."
+   }
+  ],
+  "reason": "The source trace is accurate but the boundary premise is refuted by the repository's documented and test-pinned read model: ADRs and their full history, including reviewer comments, are intentionally readable by every authenticated workspace member (PRODUCT.md:20, docs/adr-spec.md:33,37, app/components/adr-workspace.tsx:174), and tests/adr-service.test.ts:93-99,216-224 and tests/work-timeline.test.ts:54-59 pin exactly that. No affected principal receives data the documented model withholds, so no vulnerability condition is established; at most this is an optional hardening preference that the project has explicitly declined."
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "work-assist/draft-description-egress-unconditional",
+  "title": "Assist request unconditionally includes the unsaved draft text in the OpenJev state (refuted: every planned question consumes it)",
+  "description": "suggestWorkFields and suggestWorkstreamGoals build the outbound OpenJev request with stateFor()/stateForWorkstream(), which place the requester's unsaved draft title and description into state.draft (notes/description) and send it with the planned questions. The record claimed the draft text is egressed even when the planned questions do not need it, using fields=['tagIds'] as the example. Source refutes that premise: the tag/goal questions built by questionPayload instruct the provider to 'Select suggest only when the draft text supports this tag/goal', so the draft description is the decision input for exactly that case; workstreamId questions match catalogue workstream titles/descriptions against the draft; assigneeIds options are derived from names in the draft; and the workstream goalIds questions likewise require the draft text. The client always requests fields ['workstreamId','tagIds'], so every UI-initiated request carries a question set that consumes the draft. The only remaining observation is read cost (the full workspace snapshot is loaded via readWork for catalogue subsets), not non-required egress and not duplication: the workstream request carries the draft description exactly once (stateForWorkstream :303-317), the goal option descriptions are each goal's own description (planWorkstreamGoalQuestions :288-301, criteria at questionPayload :342), and questionPayload (:338-357) never interpolates the draft itself.",
+  "claimed_root_cause": "stateFor() (work-assist.server.ts:319-337) and stateForWorkstream() (:303-317) include draft text unconditionally; neither the planner nor the caller conditions the sent state on which fields were requested.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "app/routes/work-api.ts",
+    "line": 126,
+    "scope": "POST /api/work/assist",
+    "description": "Authenticated editor posts a draft and a fields list; body parsed by assistRequestSchema and passed to suggestWorkFields."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assist.server.ts",
+    "line": 568,
+    "scope": "suggestWorkFields",
+    "description": "planAssistQuestions(draft, data, fields) plans the requested fields; makeOpenJevRequest is called at :573 with the full draft."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assist.server.ts",
+    "line": 331,
+    "scope": "stateFor",
+    "description": "state.draft.notes is set to draft.description; it is the subject the planned tag/goal/workstream/assignee questions are decided on."
+   },
+   {
+    "kind": "propagation",
+    "file": "app/server/work-assist.server.ts",
+    "line": 308,
+    "scope": "stateForWorkstream",
+    "description": "state.draft.description is set to the workstream draft description, which the goalIds questions are decided on."
+   },
+   {
+    "kind": "sink",
+    "file": "app/server/work-assist.server.ts",
+    "line": 469,
+    "scope": "callOpenJev",
+    "description": "fetch(config.endpoint) POSTs the serialized request body with the provider bearer key."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 331,
+    "description": "notes: draft.description is set in stateFor()."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 308,
+    "description": "description: draft.description is set in stateForWorkstream()."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 236,
+    "description": "plannedQuestions returns no questions when the requested fields exclude workstreamId and no workstream is selected; a request that would need no draft text sends nothing at all."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 342,
+    "description": "questionPayload tagIds/goalIds instructions: 'Select suggest only when the draft text supports this tag/goal' — the draft description is the decision input for a tag-only request."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 346,
+    "description": "questionPayload workstreamId/assigneeIds instructions: 'Which supplied workstream/person best fits the draft?' — the draft is the decision input."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 210,
+    "description": "explicitlyNamedPeople matches people names against draft title and description to build assignee options."
+   },
+   {
+    "file": "app/server/work-assist.server.ts",
+    "line": 573,
+    "description": "makeOpenJevRequest receives the draft and the planned questions; stateFor filters the catalogue to the planned questions."
+   },
+   {
+    "file": "app/routes/work-api.ts",
+    "line": 130,
+    "description": "POST /api/work/assist/workstream exposes the same request construction for workstream drafts, whose goalIds questions also require the draft text."
+   },
+   {
+    "file": "app/lib/use-work-autofill.ts",
+    "line": 41,
+    "description": "The client always sends fields=['workstreamId','tagIds'], a question set that consumes the draft text."
+   },
+   {
+    "file": "DESIGN.md",
+    "line": 46,
+    "description": "'drafts are not provider input' is scoped to the saved-work assessment paragraph (lines 44-45), not to draft suggestions."
+   },
+   {
+    "file": "DESIGN.md",
+    "line": 48,
+    "description": "Draft Goalie Suggestions are documented as an assisted flow that reads the draft; the documented posture separates assessments from draft assistance."
+   },
+   {
+    "file": "docs/deployment.md",
+    "line": 187,
+    "description": "Deployment docs require a trusted HTTPS provider origin for openjev but do not establish provider retention or tenancy."
+   }
+  ],
+  "reason": "Refuted on source: every field the assist surface sends is consumed by at least one planned question. The tagIds/goalIds questions instruct the provider to select only when the draft text supports the tag/goal (work-assist.server.ts:338-347), workstreamId questions match catalogue stream titles/descriptions against the draft (:236-241), assigneeIds options are derived from names in the draft (:210-216, :248), and the workstream goalIds questions likewise require the draft. A request whose planned question set would not consume the draft sends nothing (empty-plan early return, :571-572). DESIGN.md:46's 'drafts are not provider input' applies to saved-work assessments (DESIGN.md:44-45), while DESIGN.md:48-50 documents draft suggestions as reading the draft. Remaining observation is read cost, not non-required egress; the residual 'duplication' observation from the record and from hunter12 is itself refuted on re-check (the draft description appears only in stateForWorkstream :308; planWorkstreamGoalQuestions :288-301 uses each goal's own description and questionPayload :338-357 never interpolates the draft), so the only optional hardening is to read narrower than the full snapshot."
+ }
+]

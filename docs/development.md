@@ -1,5 +1,22 @@
 # Development
 
+## Optional ADR browser acceptance
+
+`tests/browser/adr-browser.mjs` exercises ADR creation, verified approval, inbox navigation, and mobile draft preservation. It writes synthetic records, so prepare a fresh ignored `.local/adr-ui-acceptance-*` instance using the isolated database, migrations, demo seed, and Dex setup below. Run that instance's app, preferably from a separate compiled build.
+
+The harness expects the demo task `Review pilot launch readiness`, standard synthetic people, and a private `credentials.json` with a `users` array containing `email`, `password`, and `role` for admin, editor, and viewer. Keep this file private and ignored. The instance's `.env` must define the matching `APP_URL`, loopback `DATABASE_URL`, and loopback `OIDC_ISSUER`. Non-loopback origins and identities outside `example.test` are rejected.
+
+Install Playwright separately inside the ignored instance, with Chrome available, then run from the repository root:
+
+```sh
+node tests/browser/adr-browser.mjs \
+  --instance-dir .local/adr-ui-acceptance-EXAMPLE \
+  --base-url http://127.0.0.1:4318 \
+  --playwright-module .local/adr-ui-acceptance-EXAMPLE/node_modules/playwright/index.mjs
+```
+
+There is no live-instance default or production dependency. Results and screenshots go into a timestamped `browser-*` directory inside the instance. The harness closes its browser. Stop your owned app, Dex, and database after testing. These checks supplement the database-backed suite. A 390px Chrome viewport does not qualify physical devices or other browsers.
+
 ## Prerequisites
 
 Install Node.js 24.14 or newer, Bun 1.4.2, Podman, and the pinned `pg0` binary. The devcontainer installs the pinned pg0 v0.15.2 Linux x86_64 binary and verifies checksum `06c4678ff7b461dba8ed1f95c5e202ead3b57b70f549a22c17a94985121c0bf5`. Do not use a runtime CDN or commit generated dependencies.
@@ -62,7 +79,44 @@ Open `http://127.0.0.1:4310`. The demo seed creates synthetic people, two goals,
 
 On the first development load, Vite may still be optimizing dependencies. If the page renders but controls do not respond and the browser reports 504 responses for `/node_modules/.vite/deps/`, wait for optimization to finish and reload. This is a development-server recovery, not an instruction to ignore production errors.
 
+## Optional workstream browser acceptance
+
+`tests/browser/workstream-browser.mjs` uses a fresh ignored `.local/workstream-acceptance-*` instance. Run its migrations and demo seed explicitly, then start its Dex and app. Use a separate compiled build directory, not one served by another running instance. The harness requires Node 24.14+ and an external Playwright module with Chrome available.
+
+The instance must contain a private `.env` with matching `APP_URL`, loopback `DATABASE_URL`, and loopback `OIDC_ISSUER`, plus private `credentials.json` with a `users` array containing synthetic admin, editor, and viewer records (`email`, `password`, `role`). Only `example.test` identities and a demo workspace are accepted. The harness adds synthetic workstream fixtures for 8-, 15-, and 31-day quiet boundaries, a blocked subtask, completed work, and a unique retention case. Do not point it at a live workspace.
+
+```sh
+node tests/browser/workstream-browser.mjs \
+  --instance-dir .local/workstream-acceptance-EXAMPLE \
+  --base-url http://127.0.0.1:4328 \
+  --playwright-module /absolute/path/to/playwright/index.mjs
+```
+
+Choose unused loopback ports and pass the app origin configured in that instance. Results and screenshots stay in a timestamped `browser-*` directory inside it. Keep instance files private and ignored. Stop your owned app, Dex, and database after testing. This optional harness is separate from the helper tests and database-backed suite. A desktop Chrome run with a narrow viewport does not qualify physical devices or other browsers.
+
+## Default-view and workstream presentation acceptance
+
+`tests/browser/view-preference-browser.mjs` uses the same isolated instance and explicit arguments as the workstream harness. It checks the sidebar Start page selector, reload persistence, account isolation, draft preservation across preference changes, unavailable storage, and desktop/mobile light and dark workstream cues. Results and screenshots stay in the ignored instance. This browser-local preference needs no database migration.
+
+`tests/browser/compact-view-browser.mjs` checks the separate Layout selector, Standard fallback, always-visible desktop/mobile Manage navigation, Compact filters, preserved drafts and view state, breadcrumbs, and responsive theme cues. It requires at least 30% smaller rows on the same directory, All work, My work, and workstream review records. It also checks keyboard access to collapsed timelines, portaled 44px select options, and the editor's reserved space at a wide viewport. Use the same fresh synthetic instance and explicit arguments. Layout preferences do not change work data or require a migration.
+
+`tests/browser/assessment-presentation-browser.mjs` uses the same arguments and isolated instance with the deterministic loopback provider from `tests/helpers/systemone-fixture.ts`. Configure `OPENJEV_ENABLED=true`, a separate loopback `OPENJEV_BASE_URL`, and a mode-0600 `OPENJEV_API_KEY_FILE` inside that instance. The harness changes only the synthetic workspace's saved assessment scope, suggestions setting, and fixture labels. It enables personal AI through the UI and checks all three current classifications, shared graphics and full accessible labels, work-list filtering versus stream inspection, restored focus, mobile/themes, and manual work when personal AI is off. Run it without concurrent scope or provider-control changes. Evidence stays in the ignored instance.
+
+## Self-notification and ADR timeline acceptance
+
+`tests/browser/notification-timeline-browser.mjs` uses the same isolated workstream instance and explicit arguments as the workstream harness. It checks selected self-mentions, the separate Request approval step for a self-nominated approver, read-only ADR events in task and workstream timelines, and focus restoration into a collapsed timeline after a cross-tab layout change. Use a fresh synthetic instance and apply all migrations, including `0014`, before running it. Plain `@name` text is not an identity selection. Do not run this writing harness against a live workspace.
+
 ## Tests and builds
+
+The workstream review helpers and existing list-display rules can be checked without a database or AI provider. Use the Node version required above:
+
+```sh
+node --import tsx --test tests/workstream-view.test.ts \
+  tests/work-list-view.test.ts tests/work-display.test.ts \
+  tests/work-assessment-display.test.ts
+```
+
+These synthetic tests cover review windows, task/subtask counts, Quiet exclusions, directory filters/sorts, assessment eligibility, and retained Attention items. They do not replace authenticated browser acceptance or the full database-backed suite. See [workstream review](workstream-view.md) for the behavior contract.
 
 Run typechecking and the full TAP suite against a disposable database. Set both database variables because database-backed suites use `WORK_TEST_DATABASE_URL`; use a database dedicated to tests.
 
@@ -99,6 +153,13 @@ env -i PATH="$PATH" HOME="$HOME" bun run build
 
 The database container is PostgreSQL 18.1 and is removed by the trap. `--env-file` only fills missing variables; `env -i` prevents inherited `DATABASE_URL`, `DB_CA_FILE`, `DB_POOL_MAX`, OIDC, AI, and OpenJev settings from changing this run. Never point tests at a live workspace.
 
+Assessment concurrency coverage holds a real empty PostgreSQL cache-read result
+until another caller has saved the same input key and released its provider
+entry. The new shared flight must recheck the persisted record before calling
+the provider; an outer cache lookup alone has a stale-read race. Every caller
+still runs transactional permission, consent, scope, model and source checks
+before using the saved result.
+
 ## MCP development
 
 The stdio launcher has no network listener and requires both the instance environment and an explicit principal:
@@ -109,6 +170,8 @@ env -i PATH="$PATH" HOME="$HOME" GOALIE_MCP_PERSON_ID=demo-editor \
 ```
 
 Use an existing synthetic person ID in that variable. The launcher reads the authoritative People row and rechecks roles on calls. Database access makes this a trusted local operator boundary, not delegated authentication.
+
+See the [MCP reference](mcp.md) for strict tool inputs, revision handling, ADR approval flows, and private notification operations. Run migrations through `0014` explicitly on the isolated instance before starting updated source; migrations do not run on connection. ADR tests live in `tests/adr.test.ts`, `tests/adr-service.test.ts`, `tests/adr-integration.test.ts`, and `tests/adr-upgrade.test.ts`. Database suites create unique schemas in `WORK_TEST_DATABASE_URL`, use synthetic principals, and remove those schemas after testing. Protocol coverage includes the actual stdio launcher as well as linked SDK transports; upgrade coverage replays populated pre-ADR records through the real migration runner. `tests/adr-http.test.ts` exercises the actual browser route handlers with synthetic session records, including CSRF/origin rejection, viewer permissions, approval attribution, stale writes, strict transport inputs, and private inboxes. `tests/work-display.test.ts` covers completion visibility and exact-target status choices without changing the work snapshot. HTTP handler tests do not replace browser acceptance: use a fresh demo instance to check OIDC login, ADR overlays, inbox navigation, mentions, dirty-form protection, keyboard/mobile behavior, and checkbox reload reset. Run the full suite with both database variables as above to avoid skipped database coverage. Build review candidates with `GOALIE_BUILD_DIRECTORY` pointing to a fresh ignored directory, never the directory served by a running app.
 
 ## Disposable Kubernetes qualification
 
@@ -128,6 +191,15 @@ kubeconfig, sysctls or security settings. Hosted CI uses Docker; local Podman us
 kind's experimental provider. A failed prerequisite blocks acceptance rather than
 authorizing host changes. Downloads have bounded deadlines and verified upstream
 checksums; failures identify the URL.
+The Kubernetes smoke creates one untainted control-plane node and one worker
+registered with `dctlab.io/pool=shared` and its `NoSchedule` taint. The initial
+Helm migration hook and app must both schedule on that worker using the chart
+selector/toleration; the hook's rendered resources are checked as well. The
+synthetic Dex certificate includes `dex.goaliesmoke.test`, and the app reaches
+OIDC discovery over HTTPS through a Pod-only `hostAliases` mapping to the Dex
+Service IP. This exercises certificate hostname verification, not a global
+DNS or host-file change. The same command still runs the existing
+database/OIDC CA rejection and application acceptance checks.
 The app archive uses an explicit `localhost/goalie-smoke:<unique>` tag so Podman
 and Kubernetes resolve the same name. Acceptance checks both the exact loaded
 tag and immutable config digest before starting pull-policy-`Never` workloads.
@@ -141,5 +213,10 @@ change normal plaintext loopback pg0/Dex development or qualify actual GitLab/ED
 The harness consumes the built image without rebuild/push, packages the local
 dependency-free chart, and checks migrations, upgrade/persistence, failure gating,
 readiness/liveness transitions, restart/termination, TLS rejection and key projection.
+Its authenticated production-document check uses a browser user agent to exercise
+shell streaming and requires the request CSP nonce on every executable bootstrap
+script. Keep the same root-loader nonce on both `ServerRouter` and React's server
+renderer in `app/entry.server.tsx`; nonce-tagging only `Scripts` and
+`ScrollRestoration` leaves streamed inline scripts blocked by production CSP.
 Optional Ingress/PDB/NetworkPolicy are server-dry-run checks, not controller/CNI
 qualification. Diagnostic output is bounded/redacted; a failed gate is not a pass.

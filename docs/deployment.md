@@ -13,6 +13,8 @@ Provide:
 
 Current app roles are `admin`, `editor`, and `viewer`. Viewers can read and manage private stars; editors manage ordinary work; admins manage People and shared governance. The server remains authoritative for every request.
 
+For a shared ZITADEL issuer, see [shared authentication](shared-auth.md) for confidential-client and ID-token claim settings. Existing accounts require the reviewed [OIDC identity transfer](oidc-migration.md), not email-only relinking or replacement People records.
+
 ## Configuration
 
 Pass configuration through a secret manager or a private environment file. Do not bake it into an image or commit it.
@@ -111,6 +113,8 @@ MCP is a private stdio process, not an HTTP endpoint. Configure it only for a tr
 
 Keep the env file and database credentials private. The launcher re-reads the person and role from PostgreSQL; selecting an administrator is not implicit, and a client/tool annotation is not an authorization grant. A hosted MCP endpoint would need a separate OAuth/resource-authorization design and is not enabled here.
 
+The [MCP reference](mcp.md) documents ADR approval and private notification operations. An MCP verified approval is attributed to the configured nominee, not a separately authenticated browser user. Do not change the launcher principal to impersonate an approver. ADR/mention source requires migrations `0012_adrs.sql` and `0013_update_mentions.sql`; self-mentions and self-approval requests also require migration `0014`. Apply it before starting the updated app or MCP server. It changes the self-notification constraint without changing existing records or recreating previously suppressed notifications. Rolling back the application does not require restoring that constraint. Schema changes are operator-controlled; do not run them on a live workspace as part of a connection smoke check. The browser ADR/inbox controls use the same service through session-authenticated HTTP routes. Serving those controls requires a new validated web build; starting an updated MCP process alone does not update the existing web app.
+
 ## Kubernetes chart
 
 `charts/goalie` owns only the application. Supply PostgreSQL, OIDC, referenced Secrets,
@@ -161,6 +165,18 @@ a distinct migration owner. Failed hooks retain Job diagnostics for up to one da
 the next attempt replaces the prior hook. Disabling migrations requires an externally
 prepared schema. No seed/startup migration or database rollback is provided.
 Workload rollback requires schema compatibility; Helm rollback cannot undo SQL.
+The chart accepts optional `hostAliases` entries (`ip` plus one or more
+hostnames); they are rendered only on the application PodSpec and default to
+empty. Use them only for a narrowly scoped per-pod name override, and ensure
+the destination certificate is valid for the configured hostname. The
+pre-install/pre-upgrade migration Job inherits the chart's node selector,
+tolerations, affinity, and container resources so placement and quota policy
+also apply before rollout.
+
+`node scripts/check-chart.mjs` rejects malformed alias entries. The
+Kubernetes acceptance command below exercises the migration hook and app on a
+tainted shared worker and validates HTTPS OIDC discovery through a pod-local
+host alias; it uses a private disposable kind cluster and synthetic services.
 
 Default replicas are one. Requests100m/128Mi and limits1000m/512Mi are initial
 tunable values, not capacity claims. PDB requires at least two replicas.

@@ -18,7 +18,7 @@ Source-first audit of commit `5d989e7` (branch `feat/shared-homelab-consumer`), 
 
 - Trim and printable-ASCII-validate the OpenJev key in the chart init program; add a newline-terminated acceptance fixture (avoids a silent `503 assist_unavailable` from `kubectl --from-file`/`echo`).
 - Read narrower than the full workspace snapshot for assist catalogue subsets (`readWork` at `work-assist.server.ts:564,582`); `selectSnapshot` streams the whole workspace on every `GET /api/work`, SSR load, and MCP read/mutate with no LIMIT/cursor (`work.server.ts:41-75`).
-- Rotate the CSRF token on re-auth/role change; it currently lives the whole 8 h session (`auth.server.ts:115`). Add a `Sec-Fetch-Site` fallback to the Origin-only check.
+- CSRF token lifetime: a fresh OIDC login mints a new session and token (`auth.server.ts:187-188,204,208`), but within a session the token is stable for up to 8 h and is not rotated on an in-session role change (the role is re-read live from `people` on every request, `:84`; no `UPDATE sessions` exists). Optional hardening: rotate on role change to bound a leaked token. Add a `Sec-Fetch-Site` fallback to the Origin-only check.
 - `store.server.ts applyImport`: reject dependency cycles, ignore admin-supplied audit actor/time, surface dropped tags instead of silently dropping them.
 - `readPrivateApiKey` and `pg0.ts:33`: stat-by-path without descriptor-relative `O_NOFOLLOW`/regular-file/link-count checks; `oidc-migration.server.ts` already models the strong pattern.
 - CI: checksums in `scripts/install-qualification-tools.mjs` come from the same host as the binaries; weekly rescan resolves mutable tags.

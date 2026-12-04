@@ -1,0 +1,88 @@
+{
+ "run_id": "goalie-run-1",
+ "repo": "goalie",
+ "target": "<repository root>",
+ "source_ref": {
+  "commit": "5d989e790bdfad53fa871bc32defa75e4c129100",
+  "worktree": "dirty",
+  "dirty_notes": "Untracked tooling files only (.agents/, skills-lock.json); no tracked source modified."
+ },
+ "profile": "standard",
+ "scope_paths": [
+  "app/",
+  "migrations/",
+  "scripts/",
+  "tests/",
+  "charts/",
+  ".github/",
+  "Dockerfile",
+  "package.json",
+  "bun.lock",
+  "docs/",
+  "vite.config.ts",
+  "react-router.config.ts"
+ ],
+ "out_of_scope_paths": [
+  "node_modules/",
+  "build/",
+  ".react-router/",
+  ".local/",
+  ".env",
+  ".impeccable/",
+  ".omp/",
+  "evals/"
+ ],
+ "budget": null,
+ "execution_policy": "sandboxed-source-and-local-only",
+ "sandbox_probe": {
+  "userns": "unshare -Urnm --map-root-user works (WSL2)",
+  "net_isolation": "new netns has only lo (down); no external network",
+  "bind_ro": "mount --bind + mount -o remount,bind,ro verified read-only",
+  "limits": "prlimit --cpu/--rss/--nproc/--fsize plus timeout verified",
+  "empty_env": "env -i with explicit allowlist verified",
+  "loopback": "allowed inside the isolated netns for local fixtures",
+  "db_backed_tests": "pg0 0.15.2 disposable cluster on 127.0.0.1 inside the isolated netns works (verified hunter06/08/09/12 + verify01-04 runs); DB-dependent checks run locally against dummy schemas/principals"
+ },
+ "companion_files": [
+  "ATTACK-CLASSES.md",
+  "WEB-PROTOCOL-AND-AUTH.md",
+  "AI-AND-LLM.md",
+  "DATA-ISOLATION-AND-LIFECYCLE.md",
+  "CLIENT-SIDE.md",
+  "PROTOCOLS-RPC-AND-MESSAGING.md",
+  "SUPPLY-CHAIN-AND-RELEASE.md",
+  "CLOUD-AND-DEPLOYMENT.md",
+  "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md"
+ ],
+ "prior_runs": [],
+ "shared_file_owners": {
+  "run-metadata.json": "parent",
+  "architecture.md": "parent",
+  "coverage-ledger.json": "parent",
+  "findings.json": "parent",
+  "REPORT.md": "parent",
+  "FINDINGS-DETAIL.md": "parent",
+  "NEEDS-VALIDATION.md": "parent"
+ },
+ "run_status": "complete",
+ "agents_spent": 49,
+ "final_records_summary": {
+  "confirmed": 0,
+  "needs_validation": 0,
+  "rejected": 7
+ },
+ "critics": {
+  "post_wave": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "final_clean": [
+   5
+  ],
+  "final_result": "critic-5 stop:true, no missing units"
+ },
+ "post_report_reopen": "round 1 (p5verify09): newline-copy reclassified rejected (operator self-impact). round 2 (p5verify10,p5verify11): title-mutation rejected (adr-spec.md:19 immutability = item_id/creator binding, not task title; rename conforming); draft-egress rejected (questionPayload:338-347 consumes draft text for every planned question; DESIGN.md drafts-not-input is assessment-only). Final: 0 confirmed, 0 needs_validation. round 3 (correction, parent-verified in source): the residual work-assist \"draft-description duplication\" claim (hunter12 note, repeated by p5verify11) is refuted \u2014 planWorkstreamGoalQuestions (work-assist.server.ts:288-301) uses each goal's own description, questionPayload (:338-357) never interpolates the draft, stateForWorkstream (:308) carries it once; findings.json reason/description, hardening-global.json entries 34 and 72, REPORT.md \u00a71/\u00a76, FINDINGS-DETAIL.md and NEEDS-VALIDATION.md corrected; only the full-snapshot read-cost note survives. round 4 (correction, parent-verified in source): CSRF re-auth rotation claim refuted \u2014 completeLogin mints fresh sessionId/csrfToken (auth.server.ts:187-188), inserts a new session (:204) and sets both cookies (:208); only the in-session role-change non-rotation holds (no UPDATE sessions; role re-read live :84). docs/security-audit.md, REPORT.md \u00a76 and hardening-global.json[2] corrected.",
+ "output_dir": "<audit run directory>"
+}

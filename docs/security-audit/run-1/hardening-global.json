@@ -1,0 +1,294 @@
+[
+ {
+  "agent": "hunter01",
+  "note": "The CSRF token is both a non-HttpOnly cookie and a plain JSON body field of every authenticated GET envelope (app/routes/work-api.ts:77,81,87,91,93,106,112,136; app/server/auth.server.ts:115). No cross-origin read path exists today (JSON object literal is not valid classic script, no JSONP, no CORS), but returning it in the body widens the number of places a token can leak into (browser extensions, error reporting, screenshots, response caches added later). Returning it only in the document loader payload or as a same-origin-only header would keep the same UX with a smaller surface."
+ },
+ {
+  "agent": "hunter01",
+  "note": "requireCsrf depends entirely on the Origin header being present and accurate; there is no Referer fallback and no Sec-Fetch-Site check. Strict Origin equality is the stronger choice, but adding a Sec-Fetch-Site: same-origin requirement (with a documented fallback) would keep the control effective if a deployment's proxy or a legacy browser ever strips Origin."
+ },
+ {
+  "agent": "hunter01",
+  "note": "The CSRF token is stable within a session (up to 8 h); a fresh OIDC login rotates it (auth.server.ts:187-188,204,208), but an in-session role change does not (role re-read live from people, :84; no UPDATE sessions exists). Rotation on role change would bound the value of a leaked token."
+ },
+ {
+  "agent": "hunter02",
+  "note": "completeLogin should compare the ID token issuer with config.oidcIssuer.toString() (and with pending.issuer) in addition to the library check, so the validated issuer is the configured one rather than the discovered one."
+ },
+ {
+  "agent": "hunter02",
+  "note": "The login cookie is deleted with Max-Age=0 but without an explicit Expires attribute; all current browsers honor Max-Age, so this is hardening only."
+ },
+ {
+  "agent": "hunter02",
+  "note": "authCookieHeaders and clearAuthCookieHeaders derive Secure from APP_URL scheme or request scheme; when APP_URL is https the Secure flag is always set even for plain-http requests, which is the safe direction and needs no change."
+ },
+ {
+  "agent": "hunter03",
+  "note": "app/mcp/server.ts:218-227 \u2014 mutate() reads the workspace revision before executeWork and re-checks it inside the transaction; the pre-check is redundant but harmless. Consider removing it so the single authoritative revision check lives in executeWork."
+ },
+ {
+  "agent": "hunter03",
+  "note": "app/mcp/server.ts:305-312 \u2014 identity() and readFor() surface loadMcpPrincipal failures (e.g. principal row deleted) as generic 500 internal_error rather than 403 forbidden; the denial is still correct (local check: identity after deleting the principal returned 500). Mapping a missing configured principal to 403 would match the shared service's 'account no longer provisioned' semantics."
+ },
+ {
+  "agent": "hunter03",
+  "note": "app/mcp/server.ts:383-394 \u2014 set_work_star and set_notification_read do not take expectedRevision (intentional personal operations), so a client cannot distinguish a stale workspace from a fresh one; docs already state this. No authorization effect."
+ },
+ {
+  "agent": "hunter03",
+  "note": "docs/mcp.md:7 \u2014 the trust model relies on the operator launching the process with a clean environment; the launcher cannot detect an inherited DATABASE_URL pointing at a different instance. Documented operator responsibility, not a code defect."
+ },
+ {
+  "agent": "hunter04",
+  "note": "app/mcp/server.ts set_work_star passes expectedRevision: data.revision, but executeWork ignores expectedRevision for item.star (personalOnly). This is intentional for a personal preference and only writes the caller's own row; no security impact, but the parameter is misleading."
+ },
+ {
+  "agent": "hunter04",
+  "note": "Local DB-backed verification of MCP handlers was blocked: pg0 cannot initialize a disposable cluster inside the 128 MiB scratch (initdb fails with ENOSPC after the 29 MiB installation). Future runs should pre-provision a smaller pg0 install or raise the scratch tmpfs size."
+ },
+ {
+  "agent": "hunter05",
+  "note": "app/server/work.server.ts:98-113: oneExists/assertIds interpolate a table name; all current call sites pass module literals, but a `const TABLES = { goals: 'simple_goals', ... } as const` union type (or a Record<TableKey,string> lookup) would make a future non-literal argument a compile error instead of relying on review."
+ },
+ {
+  "agent": "hunter05",
+  "note": "app/server/work.server.ts:376-421: item.star is the only command exempt from the workspace revision check and is allowed for viewers; this is intended (per-person preference) but means a viewer can create star rows for any existing item id, which is the documented personal-only behaviour."
+ },
+ {
+  "agent": "hunter05",
+  "note": "tests/work-integration.test.ts: `const formerAdmin: Person = { ...provisioned, role: 'admin' }` after a demotion is a deliberate forged-actor case; it documents that executeWork ignores the supplied role. Keep it as a regression case if currentActor is ever refactored."
+ },
+ {
+  "agent": "hunter06",
+  "note": "approvalContentChanged() compares raw strings; normalizing whitespace would avoid cosmetic edits invalidating approval, but that is a UX choice, not a security defect."
+ },
+ {
+  "agent": "hunter06",
+  "note": "The owning item's title is shown as ADR context but is not stored in the ADR snapshot; storing the title at approval time would make the approval binding explicit and auditable."
+ },
+ {
+  "agent": "hunter06",
+  "note": "record_adr_approval for plain-name approvers is intentionally an assertion by the recorder (documented); no defect, but the UI must keep distinguishing it from verified approval."
+ },
+ {
+  "agent": "hunter06",
+  "note": "Scratch persistence anomaly for this run: /tmp/rw files are lost across invocations, so local-evidence artifacts could not be promoted; the local check result is recorded verbatim in the unit check instead."
+ },
+ {
+  "agent": "hunter07",
+  "note": "listAdrs uses strpos(lower(...), lower($n)) instead of LIKE, so '%' and '_' in search/name are literal and cannot act as wildcards (verified locally: search '%' matched 0 rows)."
+ },
+ {
+  "agent": "hunter07",
+  "note": "The role-keyed JSON path (a.${role}->>...) is safe only because roles is the constant ['requester','approver']; if a future query field ever feeds the JSON key or column name, it must be mapped through a literal allowlist rather than interpolated."
+ },
+ {
+  "agent": "hunter07",
+  "note": "assertIdentity's approver name check (adr.server.ts:44) embeds only literal regex text and binds the name as $1::text; the same bind-only discipline as listAdrs."
+ },
+ {
+  "agent": "hunter08",
+  "note": "GET /api/work intentionally returns the entire workspace (people emails, update bodies, change log, ADR history) to every authenticated role; this is the documented all-authenticated read policy, so role separation relies on write-side assertions only. Consider documenting it explicitly in SECURITY.md so future per-field additions (like history comments) are reviewed for participant scoping."
+ },
+ {
+  "agent": "hunter08",
+  "note": "readWorkAssessment index attaches stored record summaries to every item regardless of the caller's saved scope; harmless today because records are workspace-shared and contain no principal-private fields, but any future per-principal assessment field must be filtered at retrieval."
+ },
+ {
+  "agent": "hunter09",
+  "note": "recomputeCurrentBlocker orders by (created_at DESC, id DESC); created_at comes from now() so two blocker events written in the same transaction share a timestamp and the winner is decided by random UUID. This is deterministic but not insertion-ordered; consider a monotonic sequence column for blocker event ordering if same-transaction ordering ever matters."
+ },
+ {
+  "agent": "hunter09",
+  "note": "simple_items still carries the legacy assignee_id column (migration 0004) that the work service never reads or writes; person.delete guards it, but a future writer could reintroduce a second assignee source. Consider dropping it once backfill is verified."
+ },
+ {
+  "agent": "hunter10",
+  "note": "selectSnapshot (app/server/work.server.ts:41-75) streams the entire workspace (items, updates, audit changes, ADR history) on every GET /api/work, GET /, MCP read and MCP mutate, with no LIMIT, cursor or workspace cardinality cap; each read holds one of at most DB_POOL_MAX (default 10) pool connections for a REPEATABLE READ transaction. Consider paginated/incremental snapshot reads or a bounded 'since revision' delta so read cost and pool occupancy are bounded by change size rather than total workspace history."
+ },
+ {
+  "agent": "hunter10",
+  "note": "Client: WorkList builds buildWorkListView over all snapshot.items and mergedTimeline(snapshot) (full updates + ADR activities, each Date.parse'd and sorted) on every snapshot change (app/routes/work.tsx:315) while rendering only displayedIds (work.tsx:741); scope the view computation to the displayed/context ids to keep render cost proportional to what is shown."
+ },
+ {
+  "agent": "hunter10",
+  "note": "GET /api/work/assessments index (app/server/work-assessment.server.ts:144-158) is O(items x updates) with a SHA-256 per item over the whole snapshot; bound it to the saved assessment scope or cache input keys per revision."
+ },
+ {
+  "agent": "hunter10",
+  "note": "MCP mutate (app/mcp/server.ts:220-225) reads a full snapshot before and executeWork reads another after every command; a revision-checked write could avoid the pre-read snapshot cost."
+ },
+ {
+  "agent": "hunter11",
+  "note": "app/server/work-assist.server.ts:143-153 readPrivateApiKey uses statSync (follows symlinks) and readFileSync on the path without O_NOFOLLOW, fstat, regular-file or link-count checks, unlike oidc-migration.server.ts:40-99. A symlink (even one whose own mode is 0777 pointing at a 0600 target) or a hard-linked key file (nlink=2) is accepted (evidence/4.txt). No security boundary is crossed because the path is operator-configured and the process already has read access to the target, but opening with O_NOFOLLOW and verifying fstat isFile()/nlink===1 after open would make the control equivalent to the OIDC migration tool."
+ },
+ {
+  "agent": "hunter11",
+  "note": "The CSRF cookie is deliberately not HttpOnly (auth.server.ts:115) and the token is also embedded in the SSR document and JSON API responses; this is a double-submit-by-design pattern, not an authentication credential, and no cross-site path was found that benefits from reading it."
+ },
+ {
+  "agent": "hunter11",
+  "note": "charts/goalie/templates/deployment.yaml:127-131 injects OIDC_CLIENT_SECRET via secretKeyRef; if the operator sets serviceAccount.automountServiceAccountToken or enables the chart's optional NetworkPolicy off-by-default posture, secret exposure depends on cluster RBAC outside source (deployment-owned)."
+ },
+ {
+  "agent": "hunter12",
+  "note": "stateFor/stateForWorkstream should omit draft text when the planned questions do not require it (e.g. only send draft when an assigneeIds or workstreamId question exists, and only send the excerpt needed for name matching)."
+ },
+ {
+  "agent": "hunter12",
+  "note": "Corrected on re-check: no duplication - the workstream suggestion carries the draft description once in state.draft (work-assist.server.ts:308), goal option descriptions are each goal's own description (:288-301, criteria :342), and questionPayload (:338-357) never interpolates the draft; the draft remains decision input for the goal questions."
+ },
+ {
+  "agent": "hunter12",
+  "note": "suggestWorkFields loads the full workspace snapshot via readWork(actor) for every suggestion; only the catalogue subsets are used, so a narrower read would reduce exposure surface."
+ },
+ {
+  "agent": "hunter13",
+  "note": "app/shared/adr.ts:14 accepts URL userinfo ('https://user:pass@example.test/') and control characters after the scheme ('https://example.test/a\\u0000javascript:...'); both remain an https URL for the anchor so there is no script sink, but rejecting userinfo/control characters would make the displayed 'Full document URL' match where the link actually goes."
+ },
+ {
+  "agent": "hunter13",
+  "note": "app/components/adr-workspace.tsx:182 duplicates the scheme check already enforced by adrSchema; centralizing it in a shared helper would keep the render gate provably identical to the storage gate."
+ },
+ {
+  "agent": "hunter14",
+  "note": "work-api.ts:47 and mcp/server.ts:119 log only error.name; unexpected SQLSTATEs (e.g. P0001, 40001 serialization failures) therefore lose diagnosability. Consider logging a bounded, allowlisted diagnostic (SQLSTATE code and constraint name only, never message/params) so operators can triage without exposing user content."
+ },
+ {
+  "agent": "hunter14",
+  "note": "listNotifications (adr.server.ts:187) uses OFFSET paging over created_at DESC,id; new notifications inserted between page fetches shift rows. Not a security issue (recipient-scoped), but a keyset cursor on (created_at,id) would make the inbox stable."
+ },
+ {
+  "agent": "hunter14",
+  "note": "setNotificationRead returns 404 for invalidated notifications; the UI only lists non-invalidated rows, so this is consistent, but a distinct 'gone' state would avoid clients retrying on stale inbox entries."
+ },
+ {
+  "agent": "hunter15",
+  "note": "app/server/work-assist.server.ts:147 readPrivateApiKey stat()s the path and then readFileSync()s it by path, so the mode check and the read are not descriptor-relative (unlike readOidcMigrationFile). The key file is operator-configured, normally root/65532-owned, and a same-user swap is self-harm, so this is not a boundary finding; opening O_RDONLY|O_NOFOLLOW and fstat'ing the descriptor would make it equivalent to the migration reader."
+ },
+ {
+  "agent": "hunter15",
+  "note": "app/root.tsx:9,16 and app/server/config.server.ts:18 treat an unset NODE_ENV as development (unsafe-inline CSP, ws: connect-src). The shipped Dockerfile and Helm chart pin NODE_ENV=production; consider failing closed when NODE_ENV is unset in a served build."
+ },
+ {
+  "agent": "hunter15",
+  "note": "scripts/local-setup.ts:82 accepts an --env-path outside the 0700 instance directory (the file itself is still created 0600 via O_EXCL); confining --env-path under the instance directory would keep all generated secrets in one private tree."
+ },
+ {
+  "agent": "hunter15",
+  "note": "tests/kubernetes/fixtures.mjs uses synthetic fixture passwords ('goalie-fixture-password', Dex editor 'password') for generated local acceptance fixtures; ensure these fixture manifests are never applied to a shared cluster."
+ },
+ {
+  "agent": "hunter15",
+  "note": "Untracked root entries .agents/ and skills-lock.json are not covered by .gitignore; a blanket `git add .` (warned against in docs/releases.md:22) would commit local tool state."
+ },
+ {
+  "agent": "hunter16",
+  "note": "charts/goalie/templates/deployment.yaml:66-100: the openjev-key init container projects the OpenJev API key without an explicit resources limit (the main container has one), so a large Secret value (1 MiB emptyDir cap) is read fully into memory by an unbounded init container; consider copying with a bounded stream or setting resources on the init container."
+ },
+ {
+  "agent": "hunter16",
+  "note": "scripts/install-qualification-tools.mjs: checksum files are downloaded from the same publisher/host as the binaries (get.helm.sh, GitHub releases, dl.k8s.io); a compromised release host defeats the check. Pinning the expected checksums in-repo would give an independent root."
+ },
+ {
+  "agent": "hunter16",
+  "note": "scripts/rescan-release.mjs:33,45: the weekly rescan resolves releases/latest and ghcr.io/<repository>:<version> by mutable tag; it re-validates labels via release-preflight but cannot prove the registry manifest equals the published digest. docs/deployment.md:92 already states this limitation for GHCR; Docker Hub all-tag immutability remains an owner-configured control."
+ },
+ {
+  "agent": "hunter16",
+  "note": "docs/deployment.md:41 and charts/goalie/templates/deployment.yaml:139-160: the OpenJev key-file projection (init container copying to /run/goalie/openjev with mode 0600) is documented but not exercised by any in-repo test or CI check; only the local docker path (OPENJEV_API_KEY_FILE) is covered."
+ },
+ {
+  "agent": "hunter16",
+  "note": "app/server/auth.server.ts:35-39: cookieValue takes the first cookie with the matching name prefix and decodes it; this is safe today because tokens are base64url, but a token alphabet containing ';' would allow an encoded separator to split into a second name=value pair."
+ },
+ {
+  "agent": "hunter17",
+  "note": "assessmentItemId rejects unknown or duplicate query parameters, so itemId enumeration is limited to existing items and returns 404 for unknown IDs, which is not a meaningful existence oracle in a shared snapshot."
+ },
+ {
+  "agent": "hunter17",
+  "note": "preference rows are keyed by person_id and only the caller's own row is read, so no other account's enabled/scope preference is exposed."
+ },
+ {
+  "agent": "hunter17",
+  "note": "scopeItemIds is computed from the caller's own saved scope, so it does not leak other principals' scopes."
+ },
+ {
+  "agent": "hunter18",
+  "note": "scripts/local-setup.ts:147 hardcodes Dex storage `file: /data/dex.db`; the documented Dex container mounts the instance dex dir at /data with `--userns=keep-id --user=1000:1000`, so the sqlite file (bcrypt hashes, sessions, offline tokens) is created by the container user and its mode depends on the Dex image umask. Pre-creating dex.db 0600 as the operator would pin it, though it is already inside the 0700 instance directory."
+ },
+ {
+  "agent": "hunter18",
+  "note": "scripts/pg0.ts:60 passes the database password as a `pg0 start --password` argv element; it is visible in the same OS account's process list and pg0 launch logs. A password file or environment-based pg0 option would avoid that, but no lower-trust reader crosses an OS account boundary."
+ },
+ {
+  "agent": "hunter18",
+  "note": "scripts/pg0.ts:33 reads the env file without checking owner/mode, unlike app/server/oidc-migration.server.ts:40-61. If an operator points `--env-path` at a world-readable file elsewhere, pg0 will consume it; setup itself always writes 0600 inside a 0700 directory."
+ },
+ {
+  "agent": "hunter19",
+  "note": "app/server/store.server.ts applyImport: run assertGraph (or cycleWouldExist) on the resulting graph inside the transaction before commit; today importing C->A over an existing A->B commits a dependency cycle that readData's post-commit assertGraph does not see because it parses the pre-insert WorkData with workDataSchema."
+ },
+ {
+  "agent": "hunter19",
+  "note": "app/server/store.server.ts applyImport: an admin data.import can write audit_changes rows with any actor_id/action/created_at and only an additive detail.importedBy marker; append an import record that is not caller-supplied, or refuse imported actor attribution, so history cannot be backdated or attributed to another person."
+ },
+ {
+  "agent": "hunter19",
+  "note": "app/server/store.server.ts applyImport re-parses items with itemInputSchema, which silently drops tags, and writes caller-supplied createdAt/updatedAt; validate the full itemSchema (tags, timestamps) so a restored backup keeps tag assignments and cannot carry arbitrary timestamps."
+ },
+ {
+  "agent": "hunter19",
+  "note": "app/server/store.server.ts applyImport/applyPortfolioImport ignore incoming.revision and only OR incoming.demo into the workspace, so a restore cannot lower demo or reconcile revision; document that import is additive-only or reject mismatched revisions."
+ },
+ {
+  "agent": "hunter19",
+  "note": "app/server/store.server.ts applyImport lets a newly created person id reuse an email only when it is not already present and has no guard against importing a person with role admin; acceptable only because the caller is already an admin, but worth an explicit comment."
+ },
+ {
+  "agent": "hunter20",
+  "note": "app/server/work.server.ts:54,71 projects every simple_adr_history row (comment, decision, approvalMode) into the shared snapshot that every authenticated principal receives via GET /api/work and the MCP generic list tools. It is consistent with the documented viewer read model (PRODUCT.md: viewers read ADRs and history) and with the dedicated list_adr_history tool, so it is not a boundary failure; if approval comments are ever meant to be approver/requester-only, the projection must be filtered per principal in selectSnapshot rather than only in the ADR tools."
+ },
+ {
+  "agent": "hunter20",
+  "note": "app/mcp/server.ts list_work/get_work/identity fetch the whole snapshot via readWork for each call; the extra data is discarded before the response, so there is no disclosure, only avoidable per-call cost (peer-owned resource-exhaustion unit)."
+ },
+ {
+  "agent": "hunter21",
+  "note": "app/server/work.server.ts:54,71: the workspace snapshot projects simple_adr_history.comment into adrActivities for every authenticated principal with no role or recipient filter, and app/lib/work-timeline.ts:28 + app/components/adr-timeline-entry.tsx:11 then render it in the Updates panel, the item 'latest' card and the workstream task timeline to viewers. The product intentionally lets viewers read ADR history (PRODUCT.md:20, docs/adr-spec.md:33), and the same text is carried by readAdrHistory (GET /api/work/adrs/:id/history, MCP list_adr_history) to the same principals, so there is no privilege crossing; the note is that approver feedback that is otherwise addressed only to the requester's private inbox (approval_result notification) also appears on a broad, unpaginated timeline. If the intended boundary is that approver comments are scoped to the ADR detail surface, project adrActivities.comment as null for principals other than the ADR requester/approver/mentions and keep the detail history as the single carrier. Confirmed locally (agents/hunter21/artifacts/evidence/1.txt) that a viewer sees the approver's request_changes comment via readWork and mergedTimeline."
+ },
+ {
+  "agent": "hunter21",
+  "note": "app/server/adr.server.ts:127: adr.approve stores approval.comment = '' and the verified-approval history row comment is null, while adr.record_approval stores the recorder's note in both approval.comment and history.comment; the two verified/recorded carriers therefore differ in where the note lives. No security effect (both are visible to the same principals), but consumers that read only one of them will disagree about whether an approval had a note."
+ },
+ {
+  "agent": "hunter22",
+  "note": "charts/goalie/templates/deployment.yaml:223 - consider projecting the openjev-source Secret item at 0400 so that the app's own mode-0600 private-file rule would also accept the source, and add a chart assertion that the source mode stays within the app's private rule."
+ },
+ {
+  "agent": "hunter22",
+  "note": "charts/goalie/templates/deployment.yaml:76-83 - the init program could stat the source and refuse a source with mode & 077 !== 0, failing the pod instead of silently materializing a group-readable key copy."
+ },
+ {
+  "agent": "hunter22",
+  "note": "scripts/smoke-kubernetes.mjs:612-614 - the acceptance probe could also assert the init container's source file mode and that the source directory is not readable by the app container."
+ },
+ {
+  "agent": "hunter22",
+  "note": "app/server/work-assist.server.ts:143-153 - readPrivateApiKey only checks the mode bits of the path it opens; it does not verify the file is a regular file owned by the runtime uid, so a same-uid symlink to a 0600 file elsewhere would be accepted."
+ },
+ {
+  "agent": "p5verify09(rejected record)",
+  "note": "charts/goalie/templates/deployment.yaml:76-83 - trim the OpenJev key and validate /^[\\x21-\\x7e]+$/ in the openjev-key init program before writing, and add a newline-terminated Secret value to tests/kubernetes/fixtures.mjs, so a --from-file/echo-created key does not silently disable assist (503 assist_unavailable) in the operator deployment."
+ },
+ {
+  "agent": "p5verify10(rejected record)",
+  "note": "Optional product preference, not a contract violation: freezing the title of ADR-owning items (or copying it into the ADR at approval) would keep the displayed context stable across renames; the documented contract only binds item_id/creator (adr.server.ts:69-75) and the ADR content fields."
+ },
+ {
+  "agent": "p5verify11(rejected record)",
+  "note": "work-assist: suggestWorkFields loads the full workspace snapshot for catalogue subsets; reading only the needed subsets reduces cost (not egress) - every planned question consumes the draft text (questionPayload:338-347). [Correction: this note's earlier 'duplicates the draft description (state.draft + goal instructions)' claim was refuted; goal criteria are the goals' own descriptions (:288-301,:342) and the draft is carried once (:308).]"
+ }
+]

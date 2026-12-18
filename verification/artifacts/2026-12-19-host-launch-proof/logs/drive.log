@@ -1,0 +1,2 @@
+PASS: drive feature health-auth complete (evidence: verification/artifacts/2026-12-19-host-launch-proof/skill-run/health-auth)
+PASS: raw responses and summary.txt written outside instance directory

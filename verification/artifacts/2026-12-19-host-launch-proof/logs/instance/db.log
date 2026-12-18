@@ -1,0 +1,2 @@
+$ tsx scripts/pg0.ts --instance-dir ".local/verify-goalie-host-proof-20261219" --name "goalie-verify-goalie-host-proof-20261219"
+pg0 ready on 127.0.0.1:54351; persistent data /home/donomarchym/Work/goalie/.local/verify-goalie-host-proof-20261219/pgdata

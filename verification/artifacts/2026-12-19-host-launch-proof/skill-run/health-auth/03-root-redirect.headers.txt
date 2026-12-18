@@ -1,0 +1,8 @@
+HTTP/1.1 302 Found
+Vary: Origin
+location: /auth/login?returnTo=%2F
+Date: Fri, 18 Dec 2026 19:43:46 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+

@@ -1,0 +1,13 @@
+time=2026-12-18T19:43:34.262Z level=INFO msg="Version info" dex_version=v2.45.1 go.version=go1.26.0 go.os=linux go.arch=amd64
+time=2026-12-18T19:43:34.262Z level=INFO msg="config issuer" issuer=http://127.0.0.1:5578/dex
+time=2026-12-18T19:43:34.431Z level=INFO msg="config storage" storage_type=sqlite3
+time=2026-12-18T19:43:34.431Z level=INFO msg="config static client" client_name="Goalie local development"
+time=2026-12-18T19:43:34.431Z level=INFO msg="config connector: local passwords enabled"
+time=2026-12-18T19:43:34.431Z level=INFO msg="config skipping approval screen"
+time=2026-12-18T19:43:34.431Z level=INFO msg="continue on connector failure feature flag enabled"
+time=2026-12-18T19:43:34.431Z level=INFO msg="signer configured" type=local keys_rotation_period=6h
+time=2026-12-18T19:43:34.431Z level=INFO msg="config refresh tokens rotation" enabled=true
+time=2026-12-18T19:43:34.433Z level=ERROR msg="failed to get signing algorithm" err="failed to get keys: not found"
+time=2026-12-18T19:43:34.433Z level=INFO msg="keys expired, rotating"
+time=2026-12-18T19:43:34.474Z level=INFO msg="keys rotated" next_rotation=2026-12-19T01:43:34.462Z
+time=2026-12-18T19:43:34.474Z level=INFO msg="listening on" server=http address=127.0.0.1:5578

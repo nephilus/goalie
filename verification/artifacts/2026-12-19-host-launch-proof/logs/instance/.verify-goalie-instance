@@ -1,0 +1,7 @@
+VERSION=1
+REL_DIR=.local/verify-goalie-host-proof-20261219
+APP_PORT=4351
+DEX_PORT=5578
+DB_PORT=54351
+PG_NAME=goalie-verify-goalie-host-proof-20261219
+CONTAINER_NAME=goalie-verify-verify-goalie-host-proof-20261219-2118117

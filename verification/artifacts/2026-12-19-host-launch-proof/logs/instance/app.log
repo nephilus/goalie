@@ -1,0 +1,4 @@
+[restart] Relaunching with --conditions=development
+3:43:41 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+  ➜  Local:   http://127.0.0.1:4351/
+3:43:42 AM [vite] (ssr) connected.

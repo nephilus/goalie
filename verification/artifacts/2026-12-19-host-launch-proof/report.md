@@ -119,7 +119,7 @@ Raw output: `logs/doctor.log`.
 bash .agents/skills/verify-goalie/scripts/verify-goalie.sh drive \
   --base-url http://127.0.0.1:4351 \
   --feature health-auth \
-  --out verification/artifacts/2026-12-19-host-launch-proof/skill-run
+  --out verification/artifacts/2026-12-19-host-launch-proof/skill-run/health-auth
 ```
 
 Raw output: `logs/drive.log`; raw headers and bodies plus `summary.txt` under

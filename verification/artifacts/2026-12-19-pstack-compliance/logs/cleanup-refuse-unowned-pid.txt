@@ -1,0 +1,5 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh cleanup --instance-dir .local/verify-goalie-cleanup-ownership-selftest
+FAIL: app PID 2092351 does not contain .local/verify-goalie-cleanup-ownership-selftest; refusing to terminate
+FAIL: failed to stop all owned resources; instance directory retained for inspection
+
+EXIT_CODE=1

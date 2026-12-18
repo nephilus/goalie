@@ -1,0 +1,7 @@
+HTTP/1.1 302 Found
+Vary: Origin
+location: /auth/login?returnTo=%2F
+Date: Fri, 18 Dec 2026 19:33:03 GMT
+Transfer-Encoding: chunked
+Connection: close
+

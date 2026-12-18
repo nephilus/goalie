@@ -1,0 +1,10 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh doctor --base-url http://127.0.0.1:4310
+PASS: GET /health -> 200 ready (security headers present)
+PASS: GET /livez -> 200 alive
+PASS: GET / -> 302 /auth/login?returnTo=%2F
+PASS: GET /api/work -> 401 unauthenticated
+PASS: GET /api/work/adrs -> 401 unauthenticated
+PASS: POST /livez -> 405 Allow: GET
+PASS: doctor complete
+
+EXIT_CODE=0

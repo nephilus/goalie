@@ -1,0 +1,4 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh cleanup --instance-dir .local/dev
+FAIL: refusing live workspace instance .local/dev
+
+EXIT_CODE=1

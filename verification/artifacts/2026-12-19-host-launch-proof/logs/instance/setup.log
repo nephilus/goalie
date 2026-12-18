@@ -1,0 +1,4 @@
+$ tsx scripts/local-setup.ts --instance-dir ".local/verify-goalie-host-proof-20261219" --variant demo --app-url "http://127.0.0.1:4351" --dex-issuer "http://127.0.0.1:5578/dex" --listen-port "5578" --database-port "54351"
+Created /home/donomarchym/Work/goalie/.local/verify-goalie-host-proof-20261219/.env, /home/donomarchym/Work/goalie/.local/verify-goalie-host-proof-20261219/dex/config.yaml, and /home/donomarchym/Work/goalie/.local/verify-goalie-host-proof-20261219/credentials.json with private permissions.
+Instance state: /home/donomarchym/Work/goalie/.local/verify-goalie-host-proof-20261219. No passwords printed.
+No business records were seeded. Next: start pg0 and Dex, run db:migrate, then explicitly run db:seed-work only for a demo instance.

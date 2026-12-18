@@ -1,0 +1,14 @@
+PASS: GET /health -> 200 ready (security headers present)
+PASS: GET /livez -> 200 alive
+PASS: GET / -> 302 /auth/login?returnTo=%2F
+PASS: GET /api/work -> 401 unauthenticated
+PASS: GET /api/work/adrs -> 401 unauthenticated
+PASS: POST /livez -> 405 Allow: GET
+PASS: instance directory mode 700 (.local/verify-goalie-host-proof-20261219)
+PASS: private file .local/verify-goalie-host-proof-20261219/.env mode 600 (contents not read)
+PASS: private file .local/verify-goalie-host-proof-20261219/credentials.json mode 600 (contents not read)
+PASS: app PID 2118636 alive and owned by .local/verify-goalie-host-proof-20261219
+PASS: db PID 2118296 alive and owned by .local/verify-goalie-host-proof-20261219
+PASS: Dex container present (goalie-verify-verify-goalie-host-proof-20261219-2118117)
+PASS: Dex discovery -> 200 (127.0.0.1:5578)
+PASS: doctor complete

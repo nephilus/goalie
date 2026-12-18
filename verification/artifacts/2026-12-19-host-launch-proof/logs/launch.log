@@ -1,0 +1,16 @@
+INFO: prerequisites and ports verified; creating isolated instance .local/verify-goalie-host-proof-20261219
+INFO: starting isolated Dex container goalie-verify-verify-goalie-host-proof-20261219-2118117 on http://127.0.0.1:5578/dex
+PASS: Dex discovery -> 200 (http://127.0.0.1:5578/dex)
+INFO: starting pg0 supervisor (name goalie-verify-goalie-host-proof-20261219, port 54351)
+PASS: pg0 ready on 127.0.0.1:54351
+INFO: running migrations
+INFO: seeding demo work (synthetic identities only)
+INFO: starting isolated app on http://127.0.0.1:4351
+PASS: GET /health -> 200 ready (http://127.0.0.1:4351)
+PASS: launch ready
+INFO: instance: .local/verify-goalie-host-proof-20261219
+INFO: app: http://127.0.0.1:4351
+INFO: dex: http://127.0.0.1:5578/dex
+INFO: database: 127.0.0.1:54351 (pg0 name goalie-verify-goalie-host-proof-20261219)
+INFO: credentials: .local/verify-goalie-host-proof-20261219/credentials.json (mode 600; never printed)
+INFO: cleanup: bash .agents/skills/verify-goalie/scripts/verify-goalie.sh cleanup --instance-dir .local/verify-goalie-host-proof-20261219

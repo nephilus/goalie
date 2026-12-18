@@ -1,0 +1,4 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh cleanup --instance-dir .local/verify-goalie-markerless-selftest
+FAIL: refusing cleanup: .local/verify-goalie-markerless-selftest lacks .verify-goalie-instance marker (not created by verify-goalie launch)
+
+EXIT_CODE=1

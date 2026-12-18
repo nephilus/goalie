@@ -1,0 +1,5 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh drive --base-url http://127.0.0.1:4310 --feature health-auth --out verification/artifacts/2026-12-19-pstack-compliance/skill-run
+PASS: drive feature health-auth complete (evidence: verification/artifacts/2026-12-19-pstack-compliance/skill-run)
+PASS: raw responses and summary.txt written outside instance directory
+
+EXIT_CODE=0

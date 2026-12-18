@@ -1,0 +1,4 @@
+$ bash .agents/skills/verify-goalie/scripts/verify-goalie.sh cleanup --instance-dir .local/verify-goalie-cleanup-selftest
+PASS: cleanup removed .local/verify-goalie-cleanup-selftest
+
+EXIT_CODE=0

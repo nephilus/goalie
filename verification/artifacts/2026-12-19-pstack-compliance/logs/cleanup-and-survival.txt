@@ -1,0 +1,13 @@
+$ test -f verification/artifacts/2026-12-19-pstack-compliance/skill-run/summary.txt && echo evidence-present
+evidence-present
+$ test -d .local/dev && echo live-workspace-present
+live-workspace-present
+$ find .local -maxdepth 1 -name 'verify-goalie-*' -print
+$ test ! -e .local/verify-goalie-cleanup-selftest && echo selftest-dir-removed
+selftest-dir-removed
+$ test ! -e .local/verify-goalie-markerless-selftest && echo markerless-dir-removed
+markerless-dir-removed
+$ test ! -e .local/verify-goalie-cleanup-ownership-selftest && echo ownership-dir-removed
+ownership-dir-removed
+$ test ! -e .local/verify-goalie-launch-demo && echo failed-launch-created-nothing
+failed-launch-created-nothing

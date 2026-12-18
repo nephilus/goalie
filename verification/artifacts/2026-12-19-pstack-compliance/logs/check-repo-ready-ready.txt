@@ -1,0 +1,19 @@
+$ /home/donomarchym/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh /home/donomarchym/Work/goalie
+PASS: git repo: /home/donomarchym/Work/goalie
+PASS: .pstack/evidence.yml strict: true
+PASS: enforce/evidence-check.mjs executable
+PASS: .github/workflows/evidence.yml runs evidence-check.mjs
+PASS: .github/pull_request_template.md has mandatory pstack sections
+PASS: verification skill: .agents/skills/verify-goalie/SKILL.md
+PASS: feature map index: .agents/skills/verify-goalie/features/README.md
+PASS: feature map has at least one feature file
+PASS: verification skill has helper files
+PASS: SKILL.md has Launch section
+PASS: SKILL.md has Doctor section
+PASS: SKILL.md has Drive section
+PASS: SKILL.md has Evidence section
+PASS: SKILL.md has Cleanup section
+PASS: SKILL.md has Helpers section
+READY: /home/donomarchym/Work/goalie (ready mode)
+
+EXIT_CODE=0

@@ -9,7 +9,7 @@ This map is the index for driving Goalie as a user. Read this file, then the aff
 | Web UI | Authenticated browser session on an isolated synthetic instance; observable page/state change; screenshot or harness output. |
 | HTTP endpoints | Real request/response (method, path, status, headers/body) against an explicit loopback origin. |
 | Database-backed behavior | Repository tests against a disposable PostgreSQL database, plus authenticated user path where applicable. |
-| Trusted stdio MCP (secondary) | Repository MCP protocol tests (`tests/mcp-protocol.test.ts`, `tests/adr.test.ts`, etc.) and, on an isolated instance, explicit MCP tools/call with synthetic data. |
+| Trusted stdio MCP (secondary) | Repository MCP/stdio coverage in `tests/adr-integration.test.ts` (launches `scripts/mcp.ts` over `StdioClientTransport`, gated on `WORK_TEST_DATABASE_URL`) plus `tests/adr.test.ts`, and, on an isolated instance, explicit MCP tools/call with synthetic data. |
 
 The web UI + HTTP endpoints + database-backed tests are the primary surface. MCP is secondary and is not a substitute for user-facing verification.
 

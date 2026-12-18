@@ -260,3 +260,14 @@ was changed.
   OIDC login, database writes, and trusted stdio MCP were not run against the
   live workspace; only the owner-authorized read-only HTTP path above was
   proven.
+
+## Verifier defect fix
+
+Fresh verifier t104 returned `VERDICT: FAIL` on the single defect that
+`.agents/skills/verify-goalie/features/README.md:12` cited a nonexistent MCP
+protocol test file. The README now cites the real repository MCP/stdio
+coverage in `tests/adr-integration.test.ts` (which launches `scripts/mcp.ts`
+over `StdioClientTransport`, gated on `WORK_TEST_DATABASE_URL`) plus
+`tests/adr.test.ts`, and the nonexistent path is removed. Fix commit is the
+single commit on top of `a56b3a7`; no application code, workflows, or prior
+history changed.

@@ -1,0 +1,2 @@
+FAIL: missing prerequisite command(s): pg0
+Install prerequisites per docs/development.md (Node 24.14+, Bun 1.4.2+, pg0 v0.15.2, Podman). Nothing was started and no instance files were created.

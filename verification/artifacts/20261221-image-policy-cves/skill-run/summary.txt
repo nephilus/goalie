@@ -1,0 +1,20 @@
+feature=health-auth
+base_url=http://127.0.0.1:4310
+started_utc=2026-12-21T06:43:55Z
+transport=loopback direct; if direct fails and HTTP_PROXY is configured, retry through proxy with --noproxy empty
+GET http://127.0.0.1:4310/health -> 200
+PASS: GET /health before -> 200 ready
+GET http://127.0.0.1:4310/livez -> 200
+PASS: GET /livez -> 200 alive
+GET http://127.0.0.1:4310/ -> 302
+PASS: GET / -> 302 /auth/login?returnTo=%2F
+GET http://127.0.0.1:4310/api/work -> 401
+PASS: GET /api/work -> 401 unauthenticated
+GET http://127.0.0.1:4310/api/work/adrs -> 401
+PASS: GET /api/work/adrs -> 401 unauthenticated
+POST http://127.0.0.1:4310/livez -> 405
+PASS: POST /livez -> 405 Allow GET
+GET http://127.0.0.1:4310/health -> 200
+PASS: GET /health after -> 200 ready (identical to before)
+finished_utc=2026-12-21T06:43:56Z
+result=PASS

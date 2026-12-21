@@ -1,0 +1,6 @@
+$ docker manifest inspect dhi.io/bun:1.4.2-alpine3.23
+Get "https://dhi.io/v2/bun/manifests/1.4.2-alpine3.23": unauthorized: Unauthorized
+exit code: 1 (pipeline head printed EXIT:0 because head exited 0; registry request itself unauthorized)
+$ docker manifest inspect dhi.io/bun:1.4.2-alpine3.23-dev
+Get "https://dhi.io/v2/bun/manifests/1.4.2-alpine3.23-dev": unauthorized: Unauthorized
+No DHI_USERNAME/DHI_TOKEN in sandbox environment and no ~/.docker/config.json. Dockerfile was not modified.

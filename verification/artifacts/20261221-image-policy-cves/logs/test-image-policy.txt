@@ -1,0 +1,13 @@
+✔ fixable HIGH and CRITICAL findings are returned as blocking (3.163276ms)
+✔ unfixed HIGH and CRITICAL findings remain visible without blocking (0.423534ms)
+✔ lower severity findings do not enter either gate result (0.35597ms)
+✔ missing, empty, and unsupported inventories fail closed (1.078659ms)
+✔ malformed findings and invalid severity fail closed (0.526374ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.954222

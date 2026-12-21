@@ -1,0 +1,2 @@
+PASS: drive feature health-auth complete (evidence: verification/artifacts/20261221-image-policy-cves/skill-run)
+PASS: raw responses and summary.txt written outside instance directory

@@ -1,0 +1,365 @@
+$ node --env-file-if-exists=.env --import tsx --test tests/*.test.ts
+.env not found. Continuing without it.
+.env not found. Continuing without it.
+﹣ ADR HTTP routes enforce authenticated commands, strict transport and private inboxes (4.431567ms) # SKIP
+.env not found. Continuing without it.
+﹣ ADR MCP lifecycle, authorization, immutable history, private notifications and work compatibility (1.953837ms) # SKIP
+.env not found. Continuing without it.
+﹣ ADR services preserve authorization, immutable history and transactional concurrency (2.095374ms) # SKIP
+.env not found. Continuing without it.
+﹣ ADR migrations upgrade populated pre-ADR work without rewriting records (1.783686ms) # SKIP
+.env not found. Continuing without it.
+✔ documented MCP create example parses through the production command schema (18.891665ms)
+✔ ADR schemas require seven content fields and explicit account or plain-name identities (11.436275ms)
+✔ ADR schemas reject unsafe URLs, forged attribution, malformed commands and unbounded mentions (8.987792ms)
+✔ ADR and notification list schemas have strict bounded pagination and no recipient impersonation (5.117132ms)
+.env not found. Continuing without it.
+✖ coordination preserves bounded cross-workstream signals and grounded temporal suggestions without mutation (81.651893ms)
+✖ coordination rejects hallucinated evidence, metadata-only dates, and unsafe coupling (9.864801ms)
+✖ shared tags cannot serve as evidence for proposed dependencies (12.853237ms)
+✖ coordination suppresses unchanged dismissed proposals (19.272485ms)
+✖ advisor accepts a model-visible decision ID and returns inspectable evidence without mutation (5.796726ms)
+✖ shared tags expose candidate evidence without creating edges or excluding untagged matches (9.581016ms)
+✖ advisor rejects unknown or altered citations and never retries truncated output (3.78588ms)
+✖ advisor rejects reserved question source collisions before inference (11.198306ms)
+✖ ambiguous same-type source IDs fail before either coordination inference path (9.227519ms)
+✖ rejects malformed model JSON and hallucinated dependency references (6.239141ms)
+✖ does not follow provider redirects (12.594637ms)
+✖ draft generation accepts completion metadata but cannot assign manual tags (7.714328ms)
+✖ review computes stale facts and rejects citations outside the snapshot (7.461367ms)
+✖ bounds chunked provider output and times out a silent provider (3.709429ms)
+.env not found. Continuing without it.
+✔ two deployments on one hostname keep independent sessions and logout (19.024331ms)
+.env not found. Continuing without it.
+✔ unsafe requests need the configured Origin, not merely a same-origin target URL (6.684946ms)
+✔ production rejects insecure issuers and credential-bearing or subpath origins (1.262876ms)
+✔ calendar dates reject normalization into a different month (4.090001ms)
+✔ isolated development issuers allow explicit loopback ports without allowing remote HTTP (0.583254ms)
+.env not found. Continuing without it.
+✔ liveness requires GET and has no database dependency (8.735425ms)
+﹣ readiness requires every bundled checksum and current workspace, allows additive upgrades, and fails closed (0.284445ms) # SKIP
+.env not found. Continuing without it.
+✔ fixable HIGH and CRITICAL findings are returned as blocking (5.477781ms)
+✔ unfixed HIGH and CRITICAL findings remain visible without blocking (0.548231ms)
+✔ lower severity findings do not enter either gate result (0.685764ms)
+✔ missing, empty, and unsupported inventories fail closed (1.500743ms)
+✔ malformed findings and invalid severity fail closed (1.528031ms)
+.env not found. Continuing without it.
+✔ parser accepts explicit mappings and rejects unsafe or ambiguous input without identity details (34.933968ms)
+✔ private manifest files reject unsafe modes, symlinks, nonregular files and excessive size with redacted CLI errors (8571.44832ms)
+﹣ isolated migration preserves business records, rejects conflicts atomically and supports guarded rollback (0.278396ms) # SKIP
+.env not found. Continuing without it.
+✔ missing pg0 is diagnosable without printing database credentials (1449.179342ms)
+.env not found. Continuing without it.
+✔ importing a version-one register preserves work without inventing portfolio commitments (26.869347ms)
+✔ unknown timing is not a schedule gap and forecast bounds remain distinct from commitments (5.14731ms)
+✔ independent and deferred options cannot smuggle execution dependencies and bridges need an exit obligation (7.875932ms)
+✔ changed evidence and completed gates reopen review without overwriting the original decision (22.640109ms)
+✔ evidence survives JSONB object key ordering without a false review trigger (0.866775ms)
+✔ manual discovery tags are excluded from item evidence and preserve legacy snapshots (5.784262ms)
+.env not found. Continuing without it.
+✔ tag identity normalizes Unicode, case, and spacing without accepting duplicate identities (6.993664ms)
+✔ tag input rejects empty, control-character, oversized, and over-count values (2.16037ms)
+.env not found. Continuing without it.
+✔ decisionAccessibleLabel includes the visible needed label and its full meaning without redundant wording (2.825106ms)
+✔ decisionAccessibleLabel includes the visible not_evidenced label and its full meaning without redundant wording (0.281356ms)
+✔ decisionAccessibleLabel includes the visible unclear label and its full meaning without redundant wording (0.202781ms)
+✔ currentDecisionLabel returns the fresh in-scope needed classification (0.609792ms)
+✔ currentDecisionLabel returns the fresh in-scope not_evidenced classification (1.109715ms)
+✔ currentDecisionLabel returns the fresh in-scope unclear classification (1.111105ms)
+✔ currentDecisionLabel excludes absent assessment state, entries and saved results (1.20658ms)
+✔ currentDecisionLabel excludes results outside the current scope (0.359117ms)
+✔ currentDecisionLabel excludes null or mismatched current input keys (0.788968ms)
+✔ currentDecisionLabel excludes stale entries even with matching saved inputs (0.641122ms)
+✔ currentDecisionLabel excludes missing entries even with matching saved inputs (0.299642ms)
+✔ currentDecisionLabel excludes not_applicable entries even with matching saved inputs (0.309227ms)
+✔ currentDecisionLabel suppresses needed while pending, failed or refresh-required (0.30939ms)
+✔ currentDecisionLabel suppresses not_evidenced while pending, failed or refresh-required (0.569865ms)
+✔ currentDecisionLabel suppresses unclear while pending, failed or refresh-required (0.154837ms)
+✔ AssessmentChip renders the shared needed label, full title and decorative Jev graphic (51.769579ms)
+✔ AssessmentChip renders the shared not_evidenced label, full title and decorative Jev graphic (3.851717ms)
+✔ AssessmentChip renders the shared unclear label, full title and decorative Jev graphic (1.498937ms)
+✔ AssessmentChip renders the shared pending state without a saved classification (4.649394ms)
+✔ AssessmentChip renders the shared failed state without a saved classification (1.506213ms)
+✔ AssessmentChip renders the shared refresh state without a saved classification (1.590222ms)
+.env not found. Continuing without it.
+﹣ saved assessments enforce consent, share valid results, preserve privacy, and handle provider failures (1.670405ms) # SKIP
+.env not found. Continuing without it.
+✔ UTC day arithmetic remains available independently of assessment context (8.250119ms)
+✔ shared work matcher preserves multi-select semantics and account scope (11.651651ms)
+✔ input builder preserves latest twenty updates and database order (6.255772ms)
+✔ decision input is exact and model state strips identity-only IDs (2.586478ms)
+✔ input identity retains local item/update isolation while model state omits IDs (68.699344ms)
+✔ title-only and completed gates are deterministic (5.448976ms)
+✔ strict schemas reject legacy dimensions, arbitrary fields, and malformed results (15.834167ms)
+✖ the disposable provider fixture requires its bearer and accepts only decision rubric (8.02103ms)
+.env not found. Continuing without it.
+/home/donomarchym/Work/goalie/app/server/db.server.ts:8
+if (!env.DATABASE_URL) throw new Error('DATABASE_URL is required');
+                             ^
+
+Error: DATABASE_URL is required
+    at <anonymous> (/home/donomarchym/Work/goalie/app/server/db.server.ts:8:30)
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.1
+✖ tests/work-assist.test.ts (2082.680249ms)
+.env not found. Continuing without it.
+✔ title edits retain manual stream and tags while preserving model ownership boundaries (3.396833ms)
+✔ automatic model-tag clearing does not deny a later recomputation, while manual removal does (0.536592ms)
+✔ manual stream change removes stale model tags but preserves manual tags for recomputation (0.599251ms)
+✔ explicit tag removal is remembered and explicit re-add becomes manual (0.51345ms)
+✔ autofill fills only remaining tag capacity and leaves manual tags intact (8.793107ms)
+.env not found. Continuing without it.
+✔ default work view accepts only supported values and safely defaults to All work (4.834617ms)
+✔ default view persists separately for each account in this browser (1.285843ms)
+✔ blocked storage access and failed reads fall back to All work (0.4446ms)
+✔ blocked storage access and quota failures do not throw on preference changes (0.667396ms)
+.env not found. Continuing without it.
+✔ display hiding removes completed matches without adding nonmatching work (3.527054ms)
+✔ completed parent is removed as a match while matching unfinished child remains discoverable (0.56681ms)
+✔ explicit done filter remains empty while hidden rather than silently changing status semantics (0.627752ms)
+✔ status actions exclude the current todo status (0.401811ms)
+✔ status actions exclude the current doing status (0.427645ms)
+✔ status actions exclude the current done status (0.507901ms)
+.env not found. Continuing without it.
+﹣ shared work preserves hierarchy, goal alignment, permissions and concurrent edits (1.676362ms) # SKIP
+﹣ assignment migration backfills the junction without rewriting legacy attribution (0.580951ms) # SKIP
+﹣ item goal and work filter migrations preserve links and saved scopes (0.2091ms) # SKIP
+.env not found. Continuing without it.
+✔ layout accepts Compact explicitly and otherwise defaults to Standard (2.363646ms)
+✔ layout persists per account without changing the existing start-page preference (1.158338ms)
+✔ blocked access, failed reads and invalid values safely fall back to Standard (0.451725ms)
+✔ blocked access and quota failures do not throw on layout changes (0.839706ms)
+.env not found. Continuing without it.
+✔ visible matching children promote parent groups across streams, excluding hidden siblings (10.717677ms)
+✔ current order preserves stream-major snapshot order and other sorts preserve nesting (1.204701ms)
+✔ post edits and field edits do not bump recency; deletion falls back to surviving history (0.533247ms)
+✔ post ties choose greater update ID; ranking ties use casefolded title then item ID (0.506155ms)
+✔ frozen snapshot remains unchanged and empty input has no visible work (2.130881ms)
+.env not found. Continuing without it.
+✔ historic ADRs merge without mutating or replacing ordinary updates, with optional snapshot compatibility (33.522399ms)
+✔ same-time history has deterministic revision/source/id ties and collision-safe keys (1.441135ms)
+✔ all ADR actions render original content, actor/time and source action without edit/delete controls (96.406514ms)
+✔ ADR-only task/subtask activity drives latest history, updated/quiet counts and directory/list sorting (2.39142ms)
+.env not found. Continuing without it.
+✔ counts tasks and subtasks separately with current blockers and deduplicated attention (6.826541ms)
+✔ Updated uses timeline creation only, not item edits or creation, and includes all timeline kinds (1.072109ms)
+✔ 7/14/30 windows use the latest timeline or creation and exact boundaries (0.914695ms)
+✔ latest timeline selection is chronological, deterministic and does not mutate the snapshot (1.573093ms)
+✔ SSR null clock defers window metrics and invalid or future timestamps do not count as Updated (1.295635ms)
+✔ decision flags require a current matching entry in scope without pending/error/refresh state (1.036119ms)
+✔ directory combines description/title search, lead, goal, attention and stable sorts (1.317262ms)
+✔ retention preserves newly unflagged and completed entries while current counts remain accurate (0.932442ms)
+ℹ tests 116
+ℹ suites 0
+ℹ pass 90
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 10
+ℹ todo 0
+ℹ duration_ms 13785.075162
+
+✖ failing tests:
+
+test at tests/ai.test.ts:1:4401
+✖ coordination preserves bounded cross-workstream signals and grounded temporal suggestions without mutation (81.651893ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:5397
+✖ coordination rejects hallucinated evidence, metadata-only dates, and unsafe coupling (9.864801ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:6679
+✖ shared tags cannot serve as evidence for proposed dependencies (12.853237ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:7470
+✖ coordination suppresses unchanged dismissed proposals (19.272485ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:9018
+✖ advisor accepts a model-visible decision ID and returns inspectable evidence without mutation (5.796726ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:10635
+✖ shared tags expose candidate evidence without creating edges or excluding untagged matches (9.581016ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:12445
+✖ advisor rejects unknown or altered citations and never retries truncated output (3.78588ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:14039
+✖ advisor rejects reserved question source collisions before inference (11.198306ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:14555
+✖ ambiguous same-type source IDs fail before either coordination inference path (9.227519ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:15258
+✖ rejects malformed model JSON and hallucinated dependency references (6.239141ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:15982
+✖ does not follow provider redirects (12.594637ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:16479
+✖ draft generation accepts completion metadata but cannot assign manual tags (7.714328ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:17558
+✖ review computes stale facts and rejects citations outside the snapshot (7.461367ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/ai.test.ts:1:18506
+✖ bounds chunked provider output and times out a silent provider (3.709429ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/work-assessment.test.ts:1:11438
+✖ the disposable provider fixture requires its bearer and accepts only decision rubric (8.02103ms)
+  Error: listen EACCES: permission denied 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:2368:21)
+      at listenInCluster (node:net:2499:12)
+      at node:net:2728:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'EACCES',
+    errno: -13,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at tests/work-assist.test.ts:1:1
+✖ tests/work-assist.test.ts (2082.680249ms)
+  'test failed'
+error: script "test" exited with code 1

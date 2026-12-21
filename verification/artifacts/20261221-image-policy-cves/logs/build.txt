@@ -1,0 +1,44 @@
+$ bun --no-env-file node_modules/@react-router/dev/bin.cjs build
+Using Vite Environment API
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2181 modules transformed.
+
+(!) outDir /tmp/goalie-build-cves/client is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/goalie-build-cves/client/.vite/manifest.json                2.36 kB │ gzip:   0.46 kB
+../../../../tmp/goalie-build-cves/client/assets/work-BgtDzQYN.css          16.66 kB │ gzip:   3.61 kB
+../../../../tmp/goalie-build-cves/client/assets/root-Dmsrbv8y.css          73.39 kB │ gzip:  13.68 kB
+../../../../tmp/goalie-build-cves/client/assets/auth-BvRk9kiK.js            0.00 kB │ gzip:   0.02 kB
+../../../../tmp/goalie-build-cves/client/assets/health-BvRk9kiK.js          0.00 kB │ gzip:   0.02 kB
+../../../../tmp/goalie-build-cves/client/assets/livez-BvRk9kiK.js           0.00 kB │ gzip:   0.02 kB
+../../../../tmp/goalie-build-cves/client/assets/work-api-BvRk9kiK.js        0.00 kB │ gzip:   0.02 kB
+../../../../tmp/goalie-build-cves/client/assets/react-dom-CMu3FjSB.js       3.86 kB │ gzip:   1.40 kB
+../../../../tmp/goalie-build-cves/client/assets/root-DCY_iFj6.js           11.82 kB │ gzip:   4.72 kB
+../../../../tmp/goalie-build-cves/client/assets/button-hZsLl97t.js         32.30 kB │ gzip:  10.58 kB
+../../../../tmp/goalie-build-cves/client/assets/jsx-runtime-DZ0A-Ogu.js   124.95 kB │ gzip:  40.93 kB
+../../../../tmp/goalie-build-cves/client/assets/entry.client-CAjq7StO.js  219.42 kB │ gzip:  68.88 kB
+../../../../tmp/goalie-build-cves/client/assets/work-DomGXI4x.js          414.21 kB │ gzip: 119.89 kB
+
+✓ built in 3.08s
+vite v8.3.0 building ssr environment for production...
+transforming...
+✓ 55 modules transformed.
+
+(!) outDir /tmp/goalie-build-cves/server is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+
+✓ 1 asset cleaned from React Router server build.
+../../../../tmp/goalie-build-cves/server/assets/server-build-GKT056rK.css
+
+computing gzip size...
+../../../../tmp/goalie-build-cves/server/.vite/manifest.json                 0.22 kB │ gzip:   0.15 kB
+../../../../tmp/goalie-build-cves/server/assets/server-build-GKT056rK.css   90.05 kB │ gzip:  16.44 kB
+../../../../tmp/goalie-build-cves/server/index.js                          489.25 kB │ gzip: 104.54 kB
+
+✓ built in 778ms

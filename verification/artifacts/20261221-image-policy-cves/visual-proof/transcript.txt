@@ -1,0 +1,21 @@
+branch: fix/image-policy-cves-20261221 (base origin/main 19f4789)
+goal: clear fixed HIGH/CRITICAL image policy findings from CI run 50552365401
+
+dependency versions before -> after
+  @modelcontextprotocol/server  2.1.0 -> 2.3.0   (CVE-2026-111768, CVE-2026-111770)
+  @modelcontextprotocol/client  2.1.0 -> 2.3.0   (kept in sync)
+  react-router                  8.4.0 -> 8.5.1   (CVE-2026-139995, CVE-2026-139996)
+  @react-router/{node,serve,dev}8.4.0 -> 8.5.1   (exact peer family)
+  body-parser                   2.3.0 -> 2.4.0   (CVE-2026-111181, transitive via express)
+  musl                          1.2.5-r23 -> BLOCKED (DHI registry unauthorized)
+
+checks
+  check-repo-ready.sh .                           READY (ready mode)
+  bun install --frozen-lockfile                   exit 0, 276 installs checked
+  bun run typecheck                               exit 0
+  GOALIE_BUILD_DIRECTORY=/tmp/goalie-build-cves bun run build   exit 0
+  node --import tsx --test tests/image-policy.test.ts          5 pass / 0 fail
+  bun run test                                    exit 1 (sandbox listen EACCES; NOT VERIFIED)
+  docker manifest inspect dhi.io/bun:1.4.2-alpine3.23          unauthorized: Unauthorized
+  verify-goalie doctor http://127.0.0.1:4310      PASS (health, livez, redirect, 401, 405)
+  verify-goalie drive  http://127.0.0.1:4310 health-auth        PASS
